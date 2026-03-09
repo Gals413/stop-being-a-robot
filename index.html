@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STOP BEING A ROBOT – Annual Human Edge Audit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#12121a;
+  --bg3:#1a1a26;
+  --bg4:#22223a;
+  --border:#2a2a40;
+  --blue:#1a6bff;
+  --blue2:#2a7bff;
+  --green:#00c864;
+  --red:#ff3b30;
+  --amber:#ffb800;
+  --purple:#8855ff;
+  --text:#ffffff;
+  --text2:#b0b0c8;
+  --text3:#606080;
+  --card:#16162a;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;overflow:hidden;}
+
+/* HEADER */
+#header{
+  position:fixed;top:0;left:0;right:0;height:64px;
+  background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:20px;z-index:100;
+}
+#header-left{display:flex;flex-direction:column;min-width:200px;}
+#header-title{font-size:16px;font-weight:800;letter-spacing:2px;color:var(--text);}
+#header-sub{font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:1px;}
+#header-center{flex:1;display:flex;justify-content:center;}
+#header-right{display:flex;align-items:center;gap:12px;min-width:200px;justify-content:flex-end;}
+
+/* PROGRESS BAR */
+#progress-bar{display:flex;align-items:center;gap:0;}
+.step-connector{width:40px;height:2px;background:var(--border);transition:background 0.4s;}
+.step-connector.done{background:var(--green);}
+.step-node{
+  display:flex;flex-direction:column;align-items:center;gap:4px;cursor:default;
+  position:relative;
+}
+.step-node.clickable{cursor:pointer;}
+.step-circle{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;transition:all 0.3s;
+  border:2px solid var(--border);background:var(--bg3);color:var(--text3);
+}
+.step-circle.active{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+  box-shadow:0 0 0 0 rgba(26,107,255,0.6);
+  animation:ring 1.5s infinite;
+}
+.step-circle.complete{background:var(--green);border-color:var(--green);color:#fff;}
+.step-label{font-size:9px;letter-spacing:1px;color:var(--text3);font-weight:600;}
+.step-label.active{color:var(--blue);}
+.step-label.complete{color:var(--green);}
+@keyframes ring{
+  0%{box-shadow:0 0 0 0 rgba(26,107,255,0.6);}
+  70%{box-shadow:0 0 0 8px rgba(26,107,255,0);}
+  100%{box-shadow:0 0 0 0 rgba(26,107,255,0);}
+}
+
+/* YEAR SELECT & SCORE */
+#year-select{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:6px 10px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;
+}
+#year-select:focus{outline:none;border-color:var(--blue);}
+#score-badge{
+  background:var(--bg3);border:1px solid var(--border);
+  padding:6px 14px;border-radius:6px;font-size:13px;font-weight:700;
+  transition:all 0.3s;
+}
+#score-badge span{color:var(--blue);}
+
+/* MAIN CONTENT */
+#main{position:fixed;top:64px;left:0;right:0;bottom:0;overflow:hidden;}
+.step-panel{
+  position:absolute;inset:0;overflow-y:auto;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.3s ease,transform 0.3s ease;
+  pointer-events:none;
+}
+.step-panel.active{opacity:1;transform:translateY(0);pointer-events:all;}
+
+/* ═══════════════════ STEP 1 ═══════════════════ */
+#step1{
+  background:linear-gradient(135deg,#0a0a1a 0%,#0d0d20 50%,#0a0f1a 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.s1-inner{max-width:720px;width:100%;padding:40px 24px;text-align:center;}
+.s1-badge{
+  display:inline-block;background:rgba(26,107,255,0.15);
+  border:1px solid rgba(26,107,255,0.3);color:var(--blue);
+  padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:2px;margin-bottom:24px;
+}
+.s1-title{font-size:42px;font-weight:900;letter-spacing:4px;line-height:1.1;margin-bottom:16px;
+  background:linear-gradient(135deg,#fff 0%,#aac4ff 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.s1-sub{font-size:16px;color:var(--text2);margin-bottom:36px;line-height:1.6;}
+.s1-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px;}
+.s1-card{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:12px;padding:20px 16px;text-align:left;
+}
+.s1-card-label{font-size:10px;color:var(--blue);letter-spacing:2px;font-weight:700;margin-bottom:8px;}
+.s1-card-text{font-size:13px;color:var(--text2);line-height:1.5;}
+.s1-muted{font-size:12px;color:var(--text3);margin-bottom:32px;line-height:1.6;}
+.btn-primary{
+  background:var(--blue);color:#fff;border:none;
+  padding:14px 36px;border-radius:8px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;letter-spacing:1px;
+}
+.btn-primary:hover{background:var(--blue2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(26,107,255,0.4);}
+.btn-primary:active{transform:translateY(0);}
+.btn-primary:disabled{background:var(--bg4);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ═══════════════════ STEP 2 ═══════════════════ */
+#step2{display:flex;flex-direction:column;}
+.s2-body{display:flex;flex:1;min-height:0;height:calc(100vh - 64px - 52px);}
+.s2-matrix-wrap{
+  flex:1;position:relative;padding:16px;
+  display:flex;flex-direction:column;
+}
+.matrix-y-label{
+  position:absolute;left:4px;top:50%;transform:translateY(-50%) rotate(-90deg);
+  font-size:10px;color:var(--text3);letter-spacing:2px;font-weight:600;white-space:nowrap;
+}
+.matrix-container{
+  flex:1;margin-left:20px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  position:relative;overflow:hidden;
+}
+#matrix{width:100%;height:100%;position:relative;}
+
+/* zones */
+.zone-bg{position:absolute;top:0;bottom:0;}
+.zone-bg.red{left:0;background:rgba(255,59,48,0.06);}
+.zone-bg.amber{background:rgba(255,184,0,0.06);}
+.zone-bg.green{right:0;background:rgba(0,200,100,0.06);}
+.zone-label{
+  position:absolute;top:12px;font-size:10px;font-weight:700;letter-spacing:2px;
+  padding:3px 8px;border-radius:4px;
+}
+.zone-label.red{color:var(--red);background:rgba(255,59,48,0.1);}
+.zone-label.amber{color:var(--amber);background:rgba(255,184,0,0.1);}
+.zone-label.green{color:var(--green);background:rgba(0,200,100,0.1);}
+.frontier-line{
+  position:absolute;top:0;bottom:0;width:2px;
+  background:rgba(26,107,255,0.7);border-left:2px dashed rgba(26,107,255,0.7);
+  z-index:5;pointer-events:none;transition:left 0.5s ease;
+}
+.frontier-label{
+  position:absolute;bottom:8px;transform:translateX(-50%);
+  font-size:9px;color:var(--blue);letter-spacing:1px;font-weight:600;
+  background:var(--bg2);padding:2px 6px;border-radius:3px;white-space:nowrap;
+}
+
+/* task cards */
+.task-card{
+  position:absolute;width:90px;
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:6px 8px;cursor:grab;user-select:none;
+  transition:box-shadow 0.2s,border-color 0.2s;
+  display:flex;flex-direction:column;gap:2px;
+  z-index:10;
+}
+.task-card:hover{border-color:rgba(255,255,255,0.2);box-shadow:0 4px 12px rgba(0,0,0,0.4);}
+.task-card.dragging{cursor:grabbing;box-shadow:0 8px 24px rgba(0,0,0,0.6);z-index:999;opacity:0.9;}
+.task-card.highlight{border-color:var(--blue)!important;box-shadow:0 0 0 2px rgba(26,107,255,0.3)!important;}
+.task-card.at-risk{animation:pulse-risk 2s infinite;}
+@keyframes pulse-risk{0%,100%{border-color:var(--border);}50%{border-color:rgba(255,59,48,0.6);}}
+.task-name{font-size:10px;font-weight:600;color:var(--text);line-height:1.3;}
+.task-cat-badge{font-size:8px;color:var(--text3);line-height:1;}
+
+/* x/y axis labels */
+.axis-x-labels{
+  display:flex;justify-content:space-between;
+  padding:4px 20px 0;font-size:9px;color:var(--text3);letter-spacing:1px;
+}
+
+/* sidebar */
+.s2-sidebar{
+  width:220px;background:var(--bg2);border-left:1px solid var(--border);
+  padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;
+}
+.gate-box{
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:10px;transition:border-color 0.3s;
+}
+.gate-box.unlocked{border-color:var(--green);}
+.gate-title{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--text3);margin-bottom:8px;}
+.gate-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px;}
+.gate-row span:first-child{color:var(--text2);}
+.gate-row span:last-child{color:var(--text);font-weight:700;}
+.gate-progress{height:4px;background:var(--border);border-radius:2px;margin-bottom:6px;overflow:hidden;}
+.gate-progress-fill{height:100%;border-radius:2px;transition:width 0.4s ease;background:var(--blue);}
+.gate-progress-fill.done{background:var(--green);}
+
+.zone-section{border-radius:6px;overflow:hidden;}
+.zone-section-header{
+  padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:1px;
+  display:flex;justify-content:space-between;cursor:pointer;
+}
+.zone-section-header.red{background:rgba(255,59,48,0.12);color:var(--red);}
+.zone-section-header.amber{background:rgba(255,184,0,0.12);color:var(--amber);}
+.zone-section-header.green{background:rgba(0,200,100,0.12);color:var(--green);}
+.zone-item{
+  padding:5px 8px;font-size:11px;color:var(--text2);border-bottom:1px solid rgba(255,255,255,0.04);
+  cursor:pointer;transition:background 0.15s;
+}
+.zone-item:hover{background:rgba(255,255,255,0.05);}
+.zone-item.highlighted{background:rgba(26,107,255,0.1);color:var(--text);}
+
+.btn-edit-tasks{
+  background:transparent;border:1px solid var(--border);color:var(--text3);
+  padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer;width:100%;
+  transition:all 0.2s;
+}
+.btn-edit-tasks:hover{border-color:var(--text3);color:var(--text);}
+
+/* Edit mode panel */
+.edit-panel{display:none;flex-direction:column;gap:6px;}
+.edit-panel.visible{display:flex;}
+.edit-task-row{display:flex;align-items:center;gap:4px;}
+.edit-task-name{
+  flex:1;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);padding:4px 6px;border-radius:4px;font-size:11px;
+}
+.edit-task-name:focus{outline:none;border-color:var(--blue);}
+.btn-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:2px 4px;}
+.edit-add-form{display:flex;flex-direction:column;gap:4px;margin-top:4px;}
+.edit-add-input{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:5px 8px;border-radius:4px;font-size:11px;
+}
+.edit-add-input:focus{outline:none;border-color:var(--blue);}
+.edit-add-select{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:5px 8px;border-radius:4px;font-size:11px;cursor:pointer;
+}
+.btn-add-task{
+  background:var(--blue);color:#fff;border:none;padding:5px;border-radius:4px;
+  font-size:11px;cursor:pointer;font-weight:600;
+}
+.btn-add-task:hover{background:var(--blue2);}
+
+/* bottom bar */
+.s2-bottom{
+  height:52px;background:var(--bg2);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  flex-shrink:0;
+}
+.insight-text{font-size:12px;color:var(--text2);}
+.insight-text span{color:var(--text);font-weight:600;}
+.btn-lock{
+  background:var(--bg4);color:var(--text3);border:1px solid var(--border);
+  padding:10px 24px;border-radius:8px;font-size:13px;font-weight:700;
+  cursor:not-allowed;letter-spacing:1px;transition:all 0.3s;
+}
+.btn-lock.enabled{
+  background:var(--green);color:#fff;border-color:var(--green);
+  cursor:pointer;box-shadow:0 0 20px rgba(0,200,100,0.3);
+  animation:glow-green 2s infinite;
+}
+@keyframes glow-green{0%,100%{box-shadow:0 0 10px rgba(0,200,100,0.3);}50%{box-shadow:0 0 24px rgba(0,200,100,0.6);}}
+.btn-lock.enabled:hover{background:#00e070;transform:translateY(-1px);}
+
+/* ═══════════════════ STEP 3 ═══════════════════ */
+#step3{display:flex;height:100%;}
+.s3-left{
+  width:220px;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;
+}
+.s3-filter-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:8px;border-bottom:1px solid var(--border);}
+.filter-tab{
+  background:transparent;border:1px solid var(--border);color:var(--text3);
+  padding:4px 8px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;
+  letter-spacing:0.5px;transition:all 0.15s;
+}
+.filter-tab:hover{border-color:var(--text3);color:var(--text);}
+.filter-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.s3-task-list{flex:1;overflow-y:auto;padding:4px;}
+.s3-task-row{
+  display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:6px;
+  cursor:pointer;transition:background 0.15s;margin-bottom:2px;
+}
+.s3-task-row:hover{background:rgba(255,255,255,0.05);}
+.s3-task-row.selected{background:rgba(26,107,255,0.12);border-left:2px solid var(--blue);}
+.zone-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.zone-dot.red{background:var(--red);}
+.zone-dot.amber{background:var(--amber);}
+.zone-dot.green{background:var(--green);}
+.s3-task-name{flex:1;font-size:11px;color:var(--text2);}
+.s3-task-row.selected .s3-task-name{color:var(--text);}
+.cat-badge-sm{font-size:8px;color:var(--text3);background:var(--bg4);padding:1px 4px;border-radius:3px;}
+.brief-check{font-size:12px;color:var(--green);}
+
+.s3-center{
+  flex:1;display:flex;flex-direction:column;min-width:0;
+  border-right:1px solid var(--border);
+}
+.s3-center-inner{flex:1;overflow-y:auto;padding:20px;}
+.empty-state{
+  height:100%;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:8px;
+}
+.empty-state-icon{font-size:32px;opacity:0.3;}
+.empty-state-text{font-size:14px;color:var(--text3);}
+
+.task-form-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:20px;
+  padding-bottom:16px;border-bottom:1px solid var(--border);
+}
+.task-form-title{font-size:18px;font-weight:700;}
+.zone-badge{padding:4px 12px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:1px;}
+.zone-badge.red{background:rgba(255,59,48,0.15);color:var(--red);border:1px solid rgba(255,59,48,0.3);}
+.zone-badge.amber{background:rgba(255,184,0,0.15);color:var(--amber);border:1px solid rgba(255,184,0,0.3);}
+.zone-badge.green{background:rgba(0,200,100,0.15);color:var(--green);border:1px solid rgba(0,200,100,0.3);}
+
+.form-section{margin-bottom:18px;}
+.form-section-title{
+  font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3);
+  margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);
+}
+.form-group{margin-bottom:10px;}
+.form-label{font-size:11px;color:var(--text2);margin-bottom:4px;display:block;}
+.form-textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:8px 10px;border-radius:6px;font-size:12px;resize:vertical;font-family:inherit;
+  transition:border-color 0.2s;
+}
+.form-textarea:focus{outline:none;border-color:var(--blue);}
+.form-select{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:7px 10px;border-radius:6px;font-size:12px;cursor:pointer;width:100%;
+}
+.form-select:focus{outline:none;border-color:var(--blue);}
+.chips-row{display:flex;flex-wrap:wrap;gap:4px;}
+.chip{
+  padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;
+  border:1px solid var(--border);background:var(--bg3);color:var(--text3);
+  transition:all 0.15s;
+}
+.chip.active{background:rgba(26,107,255,0.15);border-color:var(--blue);color:var(--blue);}
+.chip:hover{border-color:var(--text3);}
+.range-row{display:flex;align-items:center;gap:10px;}
+.form-range{flex:1;accent-color:var(--blue);}
+.range-val{font-size:13px;font-weight:700;color:var(--text);min-width:30px;}
+.readonly-box{
+  background:rgba(26,107,255,0.06);border:1px solid rgba(26,107,255,0.2);
+  border-radius:8px;padding:12px;font-size:12px;color:var(--text2);line-height:1.6;
+}
+.readonly-box .rb-label{font-size:9px;color:var(--blue);font-weight:700;letter-spacing:2px;margin-bottom:6px;}
+.auto-frees-list{font-size:11px;color:var(--text2);}
+.auto-frees-list li{margin-left:14px;margin-bottom:2px;}
+.btn-complete-brief{
+  background:var(--blue);color:#fff;border:none;padding:10px 20px;
+  border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:all 0.2s;width:100%;margin-top:8px;letter-spacing:0.5px;
+}
+.btn-complete-brief:hover{background:var(--blue2);}
+.btn-complete-brief:disabled{background:var(--bg4);color:var(--text3);cursor:not-allowed;}
+.brief-done-banner{
+  background:rgba(0,200,100,0.12);border:1px solid rgba(0,200,100,0.3);
+  border-radius:6px;padding:8px 12px;font-size:12px;color:var(--green);
+  font-weight:700;text-align:center;margin-bottom:12px;
+}
+
+.s3-right{
+  width:300px;background:var(--bg2);
+  display:flex;flex-direction:column;flex-shrink:0;
+}
+.s3-right-inner{flex:1;overflow-y:auto;padding:16px;}
+.preview-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3);margin-bottom:12px;}
+.preview-empty{
+  color:var(--text3);font-size:12px;text-align:center;
+  margin-top:40px;padding:20px;
+}
+.brief-preview{font-family:'SF Mono',Monaco,'Courier New',monospace;font-size:11px;color:var(--text2);line-height:1.7;}
+.brief-preview .ph{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.brief-preview .ps{color:var(--blue);font-weight:700;}
+.brief-preview .pg{color:var(--green);font-weight:700;}
+.brief-preview .pa{color:var(--amber);font-weight:700;}
+.brief-preview .pr{color:var(--red);font-weight:700;}
+.brief-preview .sep{color:var(--border);}
+.gate-check-box{
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:10px;margin-bottom:10px;
+}
+.gate-check-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:var(--text2);}
+.gate-check-icon{font-size:14px;}
+.s3-bottom{
+  border-top:1px solid var(--border);padding:12px 16px;
+  display:flex;justify-content:flex-end;
+}
+
+/* ═══════════════════ STEP 4 ═══════════════════ */
+#step4{display:flex;padding:24px;gap:24px;align-items:flex-start;overflow-y:auto;}
+.s4-left{flex:1;min-width:0;}
+.s4-section-title{font-size:20px;font-weight:800;letter-spacing:2px;color:var(--green);margin-bottom:4px;}
+.s4-section-sub{font-size:13px;color:var(--text3);margin-bottom:24px;}
+.commit-block{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:18px;margin-bottom:14px;
+}
+.commit-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.commit-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text2);}
+.commit-date{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;
+  min-width:130px;
+}
+.commit-date:focus{outline:none;border-color:var(--blue);}
+.commit-textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:8px 12px;border-radius:6px;font-size:12px;resize:vertical;font-family:inherit;
+  min-height:70px;transition:border-color 0.2s;
+}
+.commit-textarea:focus{outline:none;border-color:var(--blue);}
+.btn-complete-mission{
+  background:var(--green);color:#fff;border:none;padding:14px 32px;
+  border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;
+  letter-spacing:1px;transition:all 0.2s;width:100%;margin-top:8px;
+}
+.btn-complete-mission:hover{background:#00e070;transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,200,100,0.4);}
+.btn-complete-mission:disabled{background:var(--bg4);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none;}
+.mission-complete-label{
+  text-align:center;font-size:16px;font-weight:800;color:var(--green);
+  letter-spacing:2px;margin-bottom:8px;display:none;
+}
+.mission-complete-label.show{display:block;}
+
+.s4-right{
+  width:340px;flex-shrink:0;
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:20px;
+  position:sticky;top:0;
+}
+.score-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text3);margin-bottom:16px;}
+.score-number-wrap{text-align:center;margin-bottom:20px;}
+.score-number{font-size:52px;font-weight:900;color:var(--text);line-height:1;}
+.score-denom{font-size:16px;color:var(--text3);margin-top:2px;}
+.score-bars{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.score-bar-row{}
+.score-bar-header{display:flex;justify-content:space-between;margin-bottom:4px;}
+.score-bar-label{font-size:11px;color:var(--text2);}
+.score-bar-val{font-size:11px;font-weight:700;color:var(--text);}
+.score-bar-track{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:3px;width:0;transition:width 0.8s ease;}
+.score-bar-fill.blue{background:var(--blue);}
+.score-bar-fill.green{background:var(--green);}
+.score-bar-fill.amber{background:var(--amber);}
+.score-bar-fill.purple{background:var(--purple);}
+.yoy-section{border-top:1px solid var(--border);padding-top:16px;}
+.yoy-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3);margin-bottom:8px;}
+.yoy-empty{font-size:12px;color:var(--text3);line-height:1.6;}
+.yoy-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);padding:3px 0;}
+.yoy-row strong{color:var(--text);}
+.btn-export{
+  width:100%;background:transparent;border:1px solid var(--border);color:var(--text2);
+  padding:10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;
+  margin-top:12px;transition:all 0.2s;letter-spacing:0.5px;
+}
+.btn-export:hover{border-color:var(--text2);color:var(--text);}
+.btn-export.pulse{animation:export-pulse 1.5s infinite;}
+@keyframes export-pulse{0%,100%{border-color:var(--green);color:var(--green);}50%{border-color:var(--text);color:var(--text);}}
+
+/* OVERLAY FLASH */
+#flash-overlay{
+  position:fixed;inset:0;background:#00c864;z-index:9998;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  font-size:28px;font-weight:900;letter-spacing:4px;color:#fff;
+}
+
+/* CONFETTI */
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+
+/* SCROLLBARS */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border);}
+
+/* score bounce */
+@keyframes score-bounce{0%{transform:scale(1);}30%{transform:scale(1.2);}60%{transform:scale(0.95);}100%{transform:scale(1);}}
+.score-bounce{animation:score-bounce 0.6s ease;}
+</style>
+</head>
+<body>
+
+<!-- FLASH OVERLAY -->
+<div id="flash-overlay"></div>
+
+<!-- HEADER -->
+<header id="header">
+  <div id="header-left">
+    <div id="header-title">STOP BEING A ROBOT</div>
+    <div id="header-sub">ANNUAL HUMAN EDGE AUDIT &middot; EQUITYBEE</div>
+  </div>
+  <div id="header-center">
+    <div id="progress-bar"></div>
+  </div>
+  <div id="header-right">
+    <select id="year-select" onchange="setYear(+this.value)">
+      <option value="2026">2026</option>
+      <option value="2027">2027</option>
+      <option value="2028">2028</option>
+    </select>
+    <div id="score-badge">Score: <span id="score-val">0</span>/100</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- STEP 1 -->
+  <div class="step-panel active" id="step1">
+    <div class="s1-inner">
+      <div class="s1-badge" id="s1-year-badge">YEAR 2026</div>
+      <div class="s1-title">STOP BEING<br>A ROBOT</div>
+      <div class="s1-sub">So how to be more human when AI can do (almost) everything?</div>
+      <div class="s1-cards">
+        <div class="s1-card">
+          <div class="s1-card-label">THE QUESTION</div>
+          <div class="s1-card-text">How to remain irreplaceable when AI keeps expanding?</div>
+        </div>
+        <div class="s1-card">
+          <div class="s1-card-label">GOAL 1</div>
+          <div class="s1-card-text">Scale what robots can do &mdash; free yourself from mechanical work</div>
+        </div>
+        <div class="s1-card">
+          <div class="s1-card-label">GOAL 2</div>
+          <div class="s1-card-text">Elevate what only you can do &mdash; make your human edge unbeatable</div>
+        </div>
+      </div>
+      <div class="s1-muted">This audit takes 4 steps. You cannot skip ahead. Each step must be earned.</div>
+      <button class="btn-primary" onclick="acceptMission()">ACCEPT MISSION &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel" id="step2">
+    <div class="s2-body">
+      <!-- Matrix -->
+      <div class="s2-matrix-wrap">
+        <div class="matrix-y-label">COMPLEXITY / JUDGMENT REQUIRED &uarr;</div>
+        <div class="matrix-container">
+          <div id="matrix"></div>
+        </div>
+        <div class="axis-x-labels">
+          <span>FULLY AUTOMATABLE</span>
+          <span>AI-AUGMENTED</span>
+          <span>HUMAN-ONLY</span>
+        </div>
+      </div>
+      <!-- Sidebar -->
+      <div class="s2-sidebar" id="s2-sidebar">
+        <!-- Unlock gate -->
+        <div class="gate-box" id="audit-gate-box">
+          <div class="gate-title">UNLOCK GATE</div>
+          <div style="border-top:1px solid var(--border);margin-bottom:8px;"></div>
+          <div class="gate-row"><span>Automate Now</span><span id="gate-auto-count">0 / 3</span></div>
+          <div class="gate-progress"><div class="gate-progress-fill" id="gate-auto-bar" style="width:0%"></div></div>
+          <div class="gate-row"><span>Human Moat</span><span id="gate-moat-count">0 / 3</span></div>
+          <div class="gate-progress"><div class="gate-progress-fill" id="gate-moat-bar" style="width:0%"></div></div>
+        </div>
+        <!-- Zone sections -->
+        <div id="sidebar-zones"></div>
+        <!-- Edit tasks -->
+        <button class="btn-edit-tasks" id="btn-edit-tasks" onclick="toggleEditMode()">Edit Tasks</button>
+        <div class="edit-panel" id="edit-panel">
+          <div id="edit-task-list"></div>
+          <div class="edit-add-form">
+            <input class="edit-add-input" id="new-task-name" placeholder="Task name..." />
+            <select class="edit-add-select" id="new-task-cat">
+              <option value="Finance Ops">Finance Ops</option>
+              <option value="Reporting">Reporting</option>
+              <option value="Systems">Systems</option>
+              <option value="Equity Ops">Equity Ops</option>
+              <option value="People">People</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Tax / Legal">Tax / Legal</option>
+              <option value="Compliance">Compliance</option>
+              <option value="Audit">Audit</option>
+              <option value="Planning">Planning</option>
+              <option value="Leadership">Leadership</option>
+              <option value="Knowledge">Knowledge</option>
+              <option value="Inv. Relations">Inv. Relations</option>
+            </select>
+            <button class="btn-add-task" onclick="addNewTask()">+ Add Task</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s2-bottom">
+      <div class="insight-text" id="insight-text">Place tasks on the matrix to see insights</div>
+      <button class="btn-lock" id="btn-lock-audit" onclick="lockAudit()">LOCK AUDIT &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel" id="step3">
+    <div class="s3-left">
+      <div class="s3-filter-tabs">
+        <button class="filter-tab active" onclick="setZoneFilter('ALL')">ALL</button>
+        <button class="filter-tab" onclick="setZoneFilter('auto')">AUTOMATE</button>
+        <button class="filter-tab" onclick="setZoneFilter('aug')">AUGMENT</button>
+        <button class="filter-tab" onclick="setZoneFilter('moat')">MOAT</button>
+      </div>
+      <div class="s3-task-list" id="s3-task-list"></div>
+    </div>
+    <div class="s3-center">
+      <div class="s3-center-inner" id="s3-form-area">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#9638;</div>
+          <div class="empty-state-text">Select a task to build your action brief</div>
+        </div>
+      </div>
+    </div>
+    <div class="s3-right">
+      <div class="s3-right-inner" id="s3-preview-area">
+        <div class="preview-title">BRIEF PREVIEW</div>
+        <div class="preview-empty">Select and fill a task brief to see the preview</div>
+      </div>
+      <div class="s3-bottom">
+        <button class="btn-lock" id="btn-lock-action" onclick="lockAction()" style="width:100%;text-align:center;">LOCK ACTION PLAN &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-panel" id="step4">
+    <div class="s4-left">
+      <div class="s4-section-title">YOUR COMMITMENT</div>
+      <div class="s4-section-sub">Write it. Mean it. Come back next year.</div>
+
+      <div class="commit-block">
+        <div class="commit-row">
+          <input type="date" class="commit-date" id="commit-date-a" onchange="saveCommit()">
+          <div class="commit-label">BY THIS DATE I WILL AUTOMATE:</div>
+        </div>
+        <textarea class="commit-textarea" id="commit-a" rows="3"
+          placeholder="e.g. Checkrun – using Claude + NetSuite MCP. Owner: me. Done when: runs without manual input."
+          oninput="saveCommit()"></textarea>
+      </div>
+
+      <div class="commit-block">
+        <div class="commit-row">
+          <input type="date" class="commit-date" id="commit-date-b" onchange="saveCommit()">
+          <div class="commit-label">BY THIS DATE I WILL GO DEEPER ON:</div>
+        </div>
+        <textarea class="commit-textarea" id="commit-b" rows="3"
+          placeholder="e.g. Tax Strategy with KPMG – protecting 2hrs/week, monthly KPMG meeting owner."
+          oninput="saveCommit()"></textarea>
+      </div>
+
+      <div class="commit-block">
+        <div class="commit-row">
+          <input type="date" class="commit-date" id="commit-date-c" onchange="saveCommit()">
+          <div class="commit-label">BY THIS DATE I WILL STOP DOING:</div>
+        </div>
+        <textarea class="commit-textarea" id="commit-c" rows="3"
+          placeholder="e.g. Manual Dennis reports – fully automated, saving 3hrs/week."
+          oninput="saveCommit()"></textarea>
+      </div>
+
+      <div class="mission-complete-label" id="mission-complete-label">MISSION COMPLETE</div>
+      <button class="btn-complete-mission" id="btn-complete-mission" onclick="completeMission()" disabled>COMPLETE MISSION</button>
+    </div>
+
+    <div class="s4-right">
+      <div class="score-title">HUMAN EDGE SCORE</div>
+      <div class="score-number-wrap" id="score-card-wrap">
+        <div class="score-number" id="score-big">0</div>
+        <div class="score-denom">/100</div>
+      </div>
+      <div class="score-bars">
+        <div class="score-bar-row">
+          <div class="score-bar-header">
+            <span class="score-bar-label">Automation Potential</span>
+            <span class="score-bar-val" id="sb-auto-val">0 / 25</span>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill blue" id="sb-auto-fill"></div></div>
+        </div>
+        <div class="score-bar-row">
+          <div class="score-bar-header">
+            <span class="score-bar-label">Moat Strength</span>
+            <span class="score-bar-val" id="sb-moat-val">0 / 25</span>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill green" id="sb-moat-fill"></div></div>
+        </div>
+        <div class="score-bar-row">
+          <div class="score-bar-header">
+            <span class="score-bar-label">Action Clarity</span>
+            <span class="score-bar-val" id="sb-action-val">0 / 25</span>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill amber" id="sb-action-fill"></div></div>
+        </div>
+        <div class="score-bar-row">
+          <div class="score-bar-header">
+            <span class="score-bar-label">Commitment Depth</span>
+            <span class="score-bar-val" id="sb-commit-val">0 / 25</span>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill purple" id="sb-commit-fill"></div></div>
+        </div>
+      </div>
+      <div class="yoy-section">
+        <div class="yoy-title">YEAR-OVER-YEAR</div>
+        <div id="yoy-content" class="yoy-empty">This is your first audit. Come back in 2027 to track progress.</div>
+      </div>
+      <button class="btn-export" id="btn-export" onclick="exportAudit()">EXPORT FULL AUDIT</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════ CAT_AUTO DATA ═══════════════════
+const CAT_AUTO = {
+  "Finance Ops":{tools:"Claude + NetSuite MCP + Excel Power Query",type:"Scheduled / triggered",approach:"Connect NetSuite data to Claude for automated processing, exception flagging, and formatted output",steps:["Export structured data from NetSuite via API or scheduled report","Set up Claude prompt to process and flag exceptions","Auto-generate formatted output (report or checklist)","Build approval step for any payment-related actions"],risk:"Validate data accuracy; require human approval for payments above threshold"},
+  "Reporting":{tools:"Claude + NetSuite Reports + Google Sheets",type:"Scheduled generation",approach:"Auto-pull data from sources, Claude formats and narrates the report with key insights",steps:["Define report structure and data sources","Schedule auto-export from source systems","Claude synthesizes and narrates the report","Review before any external distribution"],risk:"Review AI-generated narratives before sending externally"},
+  "Systems":{tools:"NetSuite workflows + API automation",type:"Event-triggered",approach:"Trigger-based automation that fires on specific conditions with no manual intervention needed",steps:["Map the trigger conditions and desired actions","Build NetSuite saved search or workflow rule","Set up email or Slack notifications on completion","Test with a full dry-run period in sandbox"],risk:"Test thoroughly in sandbox before activating in production"},
+  "Equity Ops":{tools:"Carta API + Claude",type:"Scheduled + triggered",approach:"Carta API for equity data; Claude for analysis and communication drafts",steps:["Connect Carta API for scheduled data exports","Set up automated reconciliation checks","Claude drafts stakeholder communications for review","You review and approve before any send"],risk:"Legal review of all equity communications; never auto-send"},
+  "People":{tools:"Claude for meeting prep and action notes",type:"Pre and post meeting augmentation",approach:"AI prepares agenda and context brief before each meeting; you run the conversation entirely; AI captures action items after",steps:["Before: Claude pulls context from last notes and current priorities","You hold the meeting 100% human","After: voice-to-text notes into Claude for structured action items","Next session prep auto-populated from action items"],risk:"The relationship itself is irreplaceable – AI only handles logistics"},
+  "Strategy":{tools:"Claude for research and synthesis",type:"Research augmentation",approach:"AI synthesizes market data, competitive intel, and internal metrics. You own all decisions and narratives.",steps:["Define the strategic questions before each session","Claude researches and synthesizes relevant input","You add judgment, context, and direction","AI formats final output – memo, deck, or OKRs"],risk:"Own the narrative and direction entirely – never let AI make strategic calls"},
+  "Tax / Legal":{tools:"Claude for document review + KPMG partnership",type:"Analysis augmentation",approach:"AI reviews documents, flags issues, and summarizes positions. You decide strategy with external counsel.",steps:["Feed tax or legal documents to Claude for initial review","Claude flags key risks, deadlines, and open questions","You review the summary and direct KPMG accordingly","Final decisions and sign-off always yours"],risk:"Always verify AI output with external counsel before acting on it"},
+  "Compliance":{tools:"Claude + NetSuite monitoring",type:"Automated monitoring with alerts",approach:"Automated monitoring flags compliance issues; you review and sign off on clean periods",steps:["Define compliance checkpoints and exception thresholds","Set up automated monitoring queries in NetSuite","Claude summarizes exceptions into a weekly digest","You review digest and sign off on compliant periods"],risk:"All compliance filings require human authorization – never automate sign-off"},
+  "Audit":{tools:"Claude for data analysis",type:"Analysis augmentation",approach:"AI analyzes large datasets for anomalies and patterns; you interpret, investigate, and present findings",steps:["Export trial balance or transaction data for the period","Claude runs anomaly detection and pattern summarization","You investigate all flagged items","Human-written narrative and conclusions for auditors"],risk:"Auditor relationships and professional judgment stay entirely human"},
+  "Planning":{tools:"Claude for weekly planning",type:"AI-assisted planning ritual",approach:"AI drafts weekly plan based on calendar, open items, and priorities; you refine and commit to it",steps:["Claude scans calendar and open items each Sunday","Draft weekly plan structured by Eisenhower Matrix","You adjust priorities and commit to the plan","End-of-week review against the plan for learning"],risk:"Context and priority judgment is yours – AI provides structure only"},
+  "Leadership":{tools:"Claude for meeting prep",type:"Pre-meeting AI plus human execution",approach:"AI prepares briefing and talking points; you lead all conversations, culture, and relationships",steps:["Claude generates meeting brief from agenda and recent context","You adapt and personalize the brief before the meeting","You run the meeting entirely human","AI captures key decisions and action items post-meeting"],risk:"Culture and trust are built in-person – never delegate this to AI"},
+  "Knowledge":{tools:"Claude as learning assistant",type:"Learning augmentation",approach:"AI curates relevant content, summarizes frameworks, and tests understanding; you synthesize and teach others",steps:["Weekly: Claude curates 3 key insights from your professional field","AI generates questions to test your depth of understanding","You write your own synthesis in your own words","Teach one concept externally each month – class, team, or writing"],risk:"The synthesis and teaching ability is uniquely yours – AI only accelerates input"},
+  "Inv. Relations":{tools:"Claude for data preparation and narrative building",type:"Analysis plus presentation prep",approach:"AI builds the data narrative and prepares materials; you tell the story and manage the investor relationship",steps:["Claude pulls and formats the relevant financial metrics","AI drafts the narrative highlights and key talking points","You personalize and add strategic context and nuance","All investor communication and relationship stays 100% human"],risk:"Investor trust is a long-term relationship – never automate the human connection"}
+};
+
+// ═══════════════════ DEFAULT TASKS ═══════════════════
+const DEFAULT_TASKS = [
+  {id:1,name:"Check Run",cat:"Finance Ops",x:18,y:70},
+  {id:2,name:"Wires & Payments",cat:"Finance Ops",x:22,y:75},
+  {id:3,name:"AP/AR Reconciliation",cat:"Finance Ops",x:28,y:65},
+  {id:4,name:"Month-End Close",cat:"Finance Ops",x:38,y:80},
+  {id:5,name:"Board Pack",cat:"Reporting",x:52,y:85},
+  {id:6,name:"Dennis Reports",cat:"Reporting",x:20,y:55},
+  {id:7,name:"KPI Dashboard",cat:"Reporting",x:35,y:60},
+  {id:8,name:"Investor Reports",cat:"Inv. Relations",x:65,y:82},
+  {id:9,name:"ESOP Management",cat:"Equity Ops",x:45,y:70},
+  {id:10,name:"Cap Table Review",cat:"Equity Ops",x:60,y:72},
+  {id:11,name:"NetSuite Config",cat:"Systems",x:30,y:50},
+  {id:12,name:"Automation Build",cat:"Systems",x:25,y:55},
+  {id:13,name:"Audit Prep",cat:"Audit",x:50,y:78},
+  {id:14,name:"Tax Filing",cat:"Tax / Legal",x:40,y:76},
+  {id:15,name:"KPMG Strategy",cat:"Tax / Legal",x:72,y:82},
+  {id:16,name:"Compliance Review",cat:"Compliance",x:42,y:68},
+  {id:17,name:"Budget Planning",cat:"Planning",x:58,y:85},
+  {id:18,name:"OKR Review",cat:"Planning",x:62,y:80},
+  {id:19,name:"Weekly Planning",cat:"Planning",x:32,y:62},
+  {id:20,name:"Team 1:1s",cat:"People",x:78,y:88},
+  {id:21,name:"Hiring Interviews",cat:"People",x:80,y:85},
+  {id:22,name:"Investor Relations",cat:"Inv. Relations",x:82,y:90},
+  {id:23,name:"Board Relationships",cat:"Leadership",x:85,y:92},
+  {id:24,name:"CFO Strategy",cat:"Strategy",x:76,y:90},
+  {id:25,name:"M&A Analysis",cat:"Strategy",x:68,y:87},
+  {id:26,name:"Fundraising",cat:"Strategy",x:82,y:85},
+  {id:27,name:"Financial Modeling",cat:"Finance Ops",x:55,y:78},
+  {id:28,name:"Expense Reports",cat:"Finance Ops",x:15,y:40},
+  {id:29,name:"Payroll",cat:"People",x:24,y:60},
+  {id:30,name:"Contract Review",cat:"Tax / Legal",x:58,y:72},
+  {id:31,name:"Vendor Mgmt",cat:"Finance Ops",x:36,y:58},
+  {id:32,name:"Knowledge Sharing",cat:"Knowledge",x:70,y:78},
+  {id:33,name:"Learning & Dev",cat:"Knowledge",x:72,y:75},
+  {id:34,name:"Culture Building",cat:"Leadership",x:86,y:88}
+];
+
+// ═══════════════════ STATE ═══════════════════
+const G = {
+  currentStep:1,
+  completedSteps:[],
+  year:2026,
+  briefs:{},
+  commitments:{a:'',b:'',c:'',da:'',db:'',dc:''},
+  auditLocked:false,
+  missionComplete:false,
+  selectedTaskId:null,
+  zoneFilter:'ALL',
+  editMode:false
+};
+let TASKS = DEFAULT_TASKS.map(t=>({...t}));
+let nextId = 35;
+
+// ═══════════════════ PERSISTENCE ═══════════════════
+function saveState(){
+  localStorage.setItem('hvr-game-tasks-v1',JSON.stringify(TASKS));
+  const s={...G};
+  delete s.currentStep;
+  localStorage.setItem('hvr-game-state-v1',JSON.stringify(s));
+  localStorage.setItem('hvr-nextid-v1',String(nextId));
+}
+function loadState(){
+  try{
+    const t=localStorage.getItem('hvr-game-tasks-v1');
+    if(t)TASKS=JSON.parse(t);
+    const s=localStorage.getItem('hvr-game-state-v1');
+    if(s){
+      const parsed=JSON.parse(s);
+      Object.assign(G,parsed);
+    }
+    const ni=localStorage.getItem('hvr-nextid-v1');
+    if(ni)nextId=parseInt(ni);
+    // restore year selector
+    document.getElementById('year-select').value=G.year;
+    // restore currentStep
+    if(G.completedSteps && G.completedSteps.length>0){
+      const maxCompleted=Math.max(...G.completedSteps);
+      G.currentStep=Math.min(maxCompleted+1,4);
+    } else {
+      G.currentStep=1;
+    }
+  }catch(e){console.log('State load error',e);}
+}
+
+// save scores by year
+function saveYearScore(year,score){
+  const key='hvr-scores-v1';
+  let scores={};
+  try{scores=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
+  scores[year]=score;
+  localStorage.setItem(key,JSON.stringify(scores));
+}
+function getAllScores(){
+  try{return JSON.parse(localStorage.getItem('hvr-scores-v1')||'{}');}catch(e){return {};}
+}
+
+// ═══════════════════ NAVIGATION ═══════════════════
+function goToStep(n){
+  const max=G.completedSteps.length>0?Math.max(...G.completedSteps)+1:1;
+  if(n>max)return;
+  G.currentStep=n;
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  updateProgressBar();
+  if(n===2)initStep2();
+  if(n===3)initStep3();
+  if(n===4){initStep4();animateScoreBars();}
+}
+function completeStep(n){
+  if(!G.completedSteps.includes(n))G.completedSteps.push(n);
+  saveState();
+  flashUnlock(()=>goToStep(n+1));
+}
+function flashUnlock(cb,text='UNLOCKED'){
+  const el=document.getElementById('flash-overlay');
+  el.textContent=text;
+  el.style.pointerEvents='all';
+  el.style.opacity='0';
+  el.style.transition='opacity 0.3s';
+  requestAnimationFrame(()=>{
+    el.style.opacity='0.85';
+    setTimeout(()=>{
+      el.style.opacity='0';
+      setTimeout(()=>{
+        el.style.pointerEvents='none';
+        if(cb)cb();
+      },300);
+    },400);
+  });
+}
+
+// ═══════════════════ PROGRESS BAR ═══════════════════
+function updateProgressBar(){
+  const steps=[{n:1,label:'BRIEF'},{n:2,label:'AUDIT'},{n:3,label:'ACTION'},{n:4,label:'COMMIT'}];
+  let html='';
+  steps.forEach((s,i)=>{
+    const complete=G.completedSteps.includes(s.n);
+    const active=G.currentStep===s.n&&!complete;
+    let circleClass='', labelClass='', symbol=s.n;
+    if(complete){circleClass='complete';labelClass='complete';symbol='&#10003;';}
+    else if(active){circleClass='active';labelClass='active';}
+    const clickable=(complete||s.n<=Math.max(1,...G.completedSteps,G.currentStep))?'clickable':'';
+    html+=`<div class="step-node ${clickable}" onclick="if(${complete||s.n===G.currentStep})goToStep(${s.n})">
+      <div class="step-circle ${circleClass}">${symbol}</div>
+      <div class="step-label ${labelClass}">${s.label}</div>
+    </div>`;
+    if(i<steps.length-1){
+      const connDone=G.completedSteps.includes(s.n);
+      html+=`<div class="step-connector ${connDone?'done':''}"></div>`;
+    }
+  });
+  document.getElementById('progress-bar').innerHTML=html;
+}
+
+// ═══════════════════ YEAR ═══════════════════
+function setYear(y){
+  G.year=y;
+  document.getElementById('s1-year-badge').textContent='YEAR '+y;
+  updateFrontierLine();
+  saveState();
+  updateInsight();
+}
+function getFrontierPct(){
+  return {2026:42,2027:57,2028:70}[G.year]||42;
+}
+
+// ═══════════════════ STEP 1 ═══════════════════
+function acceptMission(){
+  completeStep(1);
+}
+
+// ═══════════════════ STEP 2 – MATRIX ═══════════════════
+let matrixEl=null;
+let matrixRect=null;
+let dragging=null;
+let dragOffX=0,dragOffY=0;
+
+function getTaskZone(t){
+  if(t.x<33.33)return 'red';
+  if(t.x>=66.66)return 'green';
+  return 'amber';
+}
+function getZoneName(zone){
+  if(zone==='red')return 'Automate Now';
+  if(zone==='green')return 'Human Moat';
+  return 'AI-Augmented';
+}
+
+function initStep2(){
+  matrixEl=document.getElementById('matrix');
+  renderMatrix();
+  renderSidebar();
+  checkAuditGate();
+  updateInsight();
+}
+
+function renderMatrix(){
+  matrixEl=document.getElementById('matrix');
+  matrixEl.innerHTML='';
+  const fp=getFrontierPct();
+  const w=matrixEl.offsetWidth||900;
+  const h=matrixEl.offsetHeight||460;
+
+  // zone backgrounds
+  const z1=document.createElement('div');
+  z1.className='zone-bg red';z1.style.width=(100/3)+'%';matrixEl.appendChild(z1);
+  const z2=document.createElement('div');
+  z2.className='zone-bg amber';z2.style.left=(100/3)+'%';z2.style.width=(100/3)+'%';matrixEl.appendChild(z2);
+  const z3=document.createElement('div');
+  z3.className='zone-bg green';z3.style.width=(100/3)+'%';matrixEl.appendChild(z3);
+
+  // zone labels
+  const labels=[
+    {cls:'red',text:'AUTOMATE NOW',pos:3},
+    {cls:'amber',text:'AI-AUGMENTED',pos:36.5},
+    {cls:'green',text:'HUMAN MOAT',pos:70}
+  ];
+  labels.forEach(l=>{
+    const el=document.createElement('div');
+    el.className='zone-label '+l.cls;
+    el.style.left=l.pos+'%';
+    el.textContent=l.text;
+    matrixEl.appendChild(el);
+  });
+
+  // frontier line
+  const fl=document.createElement('div');
+  fl.className='frontier-line';
+  fl.id='frontier-line';
+  fl.style.left=fp+'%';
+  const flLabel=document.createElement('div');
+  flLabel.className='frontier-label';
+  flLabel.textContent='AI FRONTIER '+G.year;
+  fl.appendChild(flLabel);
+  matrixEl.appendChild(fl);
+
+  // task cards
+  TASKS.forEach(t=>{
+    const card=document.createElement('div');
+    card.className='task-card';
+    card.id='card-'+t.id;
+    card.dataset.id=t.id;
+    // position: x is % across, y is % from top (we store y as % from bottom, flip for CSS)
+    const leftPx=(t.x/100)*(matrixEl.offsetWidth-90);
+    const topPx=((100-t.y)/100)*(matrixEl.offsetHeight-50);
+    card.style.left=Math.max(0,Math.min(matrixEl.offsetWidth-90,leftPx))+'px';
+    card.style.top=Math.max(0,Math.min(matrixEl.offsetHeight-50,topPx))+'px';
+    card.innerHTML=`<div class="task-name">${t.name}</div><div class="task-cat-badge">${t.cat}</div>`;
+    card.addEventListener('mousedown',startDrag);
+    card.addEventListener('mouseover',()=>highlightTask(t.id));
+    card.addEventListener('mouseleave',()=>unhighlightTask(t.id));
+    matrixEl.appendChild(card);
+  });
+  updateAtRisk();
+}
+
+function updateFrontierLine(){
+  const fp=getFrontierPct();
+  const fl=document.getElementById('frontier-line');
+  if(fl){
+    fl.style.left=fp+'%';
+    const lbl=fl.querySelector('.frontier-label');
+    if(lbl)lbl.textContent='AI FRONTIER '+G.year;
+  }
+  updateAtRisk();
+}
+
+function updateAtRisk(){
+  const fp=getFrontierPct();
+  TASKS.forEach(t=>{
+    const card=document.getElementById('card-'+t.id);
+    if(!card)return;
+    const zone=getTaskZone(t);
+    if(zone!=='red' && t.x<fp){
+      card.classList.add('at-risk');
+    } else {
+      card.classList.remove('at-risk');
+    }
+  });
+}
+
+function startDrag(e){
+  e.preventDefault();
+  const card=e.currentTarget;
+  const id=parseInt(card.dataset.id);
+  matrixRect=matrixEl.getBoundingClientRect();
+  const cardRect=card.getBoundingClientRect();
+  dragOffX=e.clientX-cardRect.left;
+  dragOffY=e.clientY-cardRect.top;
+  dragging={card,id};
+  card.classList.add('dragging');
+  document.addEventListener('mousemove',onDrag);
+  document.addEventListener('mouseup',endDrag);
+}
+function onDrag(e){
+  if(!dragging)return;
+  matrixRect=matrixEl.getBoundingClientRect();
+  let left=e.clientX-matrixRect.left-dragOffX;
+  let top=e.clientY-matrixRect.top-dragOffY;
+  left=Math.max(0,Math.min(matrixRect.width-90,left));
+  top=Math.max(0,Math.min(matrixRect.height-50,top));
+  dragging.card.style.left=left+'px';
+  dragging.card.style.top=top+'px';
+}
+function endDrag(e){
+  if(!dragging)return;
+  document.removeEventListener('mousemove',onDrag);
+  document.removeEventListener('mouseup',endDrag);
+  matrixRect=matrixEl.getBoundingClientRect();
+  const left=parseFloat(dragging.card.style.left);
+  const top=parseFloat(dragging.card.style.top);
+  const xPct=(left/(matrixRect.width-90))*100;
+  const yPct=100-((top/(matrixRect.height-50))*100);
+  const task=TASKS.find(t=>t.id===dragging.id);
+  if(task){task.x=Math.max(0,Math.min(100,xPct));task.y=Math.max(0,Math.min(100,yPct));}
+  dragging.card.classList.remove('dragging');
+  dragging=null;
+  updateAtRisk();
+  renderSidebar();
+  checkAuditGate();
+  updateInsight();
+  saveState();
+}
+
+function highlightTask(id){
+  const card=document.getElementById('card-'+id);
+  if(card)card.classList.add('highlight');
+  document.querySelectorAll('.zone-item').forEach(el=>{
+    if(parseInt(el.dataset.id)===id)el.classList.add('highlighted');
+  });
+}
+function unhighlightTask(id){
+  const card=document.getElementById('card-'+id);
+  if(card)card.classList.remove('highlight');
+  document.querySelectorAll('.zone-item').forEach(el=>{
+    if(parseInt(el.dataset.id)===id)el.classList.remove('highlighted');
+  });
+}
+
+function renderSidebar(){
+  const zones={red:[],amber:[],green:[]};
+  TASKS.forEach(t=>zones[getTaskZone(t)].push(t));
+  const container=document.getElementById('sidebar-zones');
+  const sections=[
+    {key:'red',label:'AUTOMATE NOW',color:'red'},
+    {key:'amber',label:'AI-AUGMENTED',color:'amber'},
+    {key:'green',label:'HUMAN MOAT',color:'green'}
+  ];
+  let html='';
+  sections.forEach(s=>{
+    html+=`<div class="zone-section" style="margin-bottom:4px;">
+      <div class="zone-section-header ${s.color}">
+        <span>${s.label}</span><span>${zones[s.key].length}</span>
+      </div>`;
+    zones[s.key].forEach(t=>{
+      html+=`<div class="zone-item" data-id="${t.id}"
+        onmouseover="highlightTask(${t.id})"
+        onmouseleave="unhighlightTask(${t.id})">${t.name}</div>`;
+    });
+    html+='</div>';
+  });
+  container.innerHTML=html;
+  renderEditPanel();
+}
+
+function renderEditPanel(){
+  if(!G.editMode)return;
+  const list=document.getElementById('edit-task-list');
+  let html='';
+  TASKS.forEach(t=>{
+    html+=`<div class="edit-task-row">
+      <input class="edit-task-name" value="${t.name}" onchange="renameTask(${t.id},this.value)">
+      <button class="btn-del" onclick="deleteTask(${t.id})">&#215;</button>
+    </div>`;
+  });
+  list.innerHTML=html;
+}
+
+function toggleEditMode(){
+  G.editMode=!G.editMode;
+  const panel=document.getElementById('edit-panel');
+  const btn=document.getElementById('btn-edit-tasks');
+  if(G.editMode){panel.classList.add('visible');btn.textContent='Done Editing';}
+  else{panel.classList.remove('visible');btn.textContent='Edit Tasks';}
+  renderEditPanel();
+}
+function renameTask(id,name){
+  const t=TASKS.find(t=>t.id===id);
+  if(t)t.name=name.trim()||t.name;
+  renderMatrix();
+  renderSidebar();
+  saveState();
+}
+function deleteTask(id){
+  TASKS=TASKS.filter(t=>t.id!==id);
+  renderMatrix();
+  renderSidebar();
+  checkAuditGate();
+  updateInsight();
+  saveState();
+}
+function addNewTask(){
+  const nameEl=document.getElementById('new-task-name');
+  const catEl=document.getElementById('new-task-cat');
+  const name=nameEl.value.trim();
+  if(!name)return;
+  TASKS.push({id:nextId++,name,cat:catEl.value,x:50,y:50});
+  nameEl.value='';
+  renderMatrix();
+  renderSidebar();
+  checkAuditGate();
+  updateInsight();
+  saveState();
+}
+
+function checkAuditGate(){
+  const autoCount=TASKS.filter(t=>getTaskZone(t)==='red').length;
+  const moatCount=TASKS.filter(t=>getTaskZone(t)==='green').length;
+  const autoNeed=Math.min(autoCount,3);
+  const moatNeed=Math.min(moatCount,3);
+  document.getElementById('gate-auto-count').textContent=autoCount+' / 3';
+  document.getElementById('gate-moat-count').textContent=moatCount+' / 3';
+  document.getElementById('gate-auto-bar').style.width=Math.min(100,(autoCount/3)*100)+'%';
+  document.getElementById('gate-moat-bar').style.width=Math.min(100,(moatCount/3)*100)+'%';
+  document.getElementById('gate-auto-bar').classList.toggle('done',autoCount>=3);
+  document.getElementById('gate-moat-bar').classList.toggle('done',moatCount>=3);
+  const unlocked=autoCount>=3&&moatCount>=3;
+  document.getElementById('audit-gate-box').classList.toggle('unlocked',unlocked);
+  const btn=document.getElementById('btn-lock-audit');
+  if(unlocked){btn.classList.add('enabled');btn.removeAttribute('disabled');}
+  else{btn.classList.remove('enabled');btn.setAttribute('disabled','');}
+}
+function updateInsight(){
+  const total=TASKS.length;
+  if(total===0)return;
+  const autoCount=TASKS.filter(t=>getTaskZone(t)==='red').length;
+  const autoPct=Math.round((autoCount/total)*100);
+  const hrs=Math.round(autoCount*2.5);
+  document.getElementById('insight-text').innerHTML=
+    `<span>${autoPct}%</span> automatable &mdash; freeing ~<span>${hrs} hrs/week</span>`;
+  updateScore();
+}
+function lockAudit(){
+  const btn=document.getElementById('btn-lock-audit');
+  if(!btn.classList.contains('enabled'))return;
+  G.auditLocked=true;
+  saveState();
+  const overlay=document.getElementById('flash-overlay');
+  overlay.textContent='AUDIT LOCKED';
+  overlay.style.background='#00c864';
+  completeStep(2);
+}
+
+// ═══════════════════ STEP 3 ═══════════════════
+function initStep3(){
+  renderS3TaskList();
+  renderS3Preview();
+  checkActionGate();
+}
+function getZoneClass(t){return getTaskZone(t);}
+function setZoneFilter(f){
+  G.zoneFilter=f;
+  document.querySelectorAll('.filter-tab').forEach(el=>el.classList.remove('active'));
+  const map={'ALL':0,'auto':1,'aug':2,'moat':3};
+  document.querySelectorAll('.filter-tab')[map[f]].classList.add('active');
+  renderS3TaskList();
+}
+function filterTasks(f){
+  if(f==='ALL')return TASKS;
+  if(f==='auto')return TASKS.filter(t=>getTaskZone(t)==='red');
+  if(f==='aug')return TASKS.filter(t=>getTaskZone(t)==='amber');
+  if(f==='moat')return TASKS.filter(t=>getTaskZone(t)==='green');
+  return TASKS;
+}
+function renderS3TaskList(){
+  const list=document.getElementById('s3-task-list');
+  const tasks=filterTasks(G.zoneFilter);
+  // update tab counts
+  const tabs=document.querySelectorAll('.filter-tab');
+  tabs[0].textContent='ALL ('+TASKS.length+')';
+  tabs[1].textContent='AUTOMATE ('+TASKS.filter(t=>getTaskZone(t)==='red').length+')';
+  tabs[2].textContent='AUGMENT ('+TASKS.filter(t=>getTaskZone(t)==='amber').length+')';
+  tabs[3].textContent='MOAT ('+TASKS.filter(t=>getTaskZone(t)==='green').length+')';
+  let html='';
+  tasks.forEach(t=>{
+    const zone=getZoneClass(t);
+    const brief=G.briefs[t.id];
+    const done=brief&&brief.complete;
+    const sel=G.selectedTaskId===t.id?'selected':'';
+    html+=`<div class="s3-task-row ${sel}" onclick="selectS3Task(${t.id})">
+      <div class="zone-dot ${zone}"></div>
+      <div class="s3-task-name">${t.name}</div>
+      <span class="cat-badge-sm">${t.cat}</span>
+      ${done?'<span class="brief-check">&#10003;</span>':''}
+    </div>`;
+  });
+  list.innerHTML=html;
+}
+function selectS3Task(id){
+  G.selectedTaskId=id;
+  saveState();
+  renderS3TaskList();
+  renderS3Form();
+  renderS3Preview();
+}
+function renderS3Form(){
+  const area=document.getElementById('s3-form-area');
+  const t=TASKS.find(t=>t.id===G.selectedTaskId);
+  if(!t){
+    area.innerHTML='<div class="empty-state"><div class="empty-state-icon">&#9638;</div><div class="empty-state-text">Select a task to build your action brief</div></div>';
+    return;
+  }
+  const zone=getTaskZone(t);
+  const brief=G.briefs[t.id]||{};
+  const done=brief.complete;
+  let html='';
+  if(done){html+=`<div class="brief-done-banner">&#10003; BRIEF COMPLETE</div>`;}
+  html+=`<div class="task-form-header">
+    <div class="task-form-title">${t.name}</div>
+    <div class="zone-badge ${zone}">${getZoneName(zone).toUpperCase()}</div>
+  </div>`;
+  const cat=CAT_AUTO[t.cat]||CAT_AUTO["Finance Ops"];
+  if(zone==='red'){
+    // Automate Now form
+    const d=brief.data||{};
+    html+=`<div class="form-section">
+      <div class="form-section-title">CURRENT STATE</div>
+      <div class="form-group">
+        <label class="form-label">Current process</label>
+        <textarea class="form-textarea" rows="3" id="f-process" oninput="updateBriefData(${t.id},'process',this.value)">${d.process||''}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time per week</label>
+        <select class="form-select" id="f-time" onchange="updateBriefData(${t.id},'time',this.value)">
+          ${['<1hr','1-2hrs','2-4hrs','4-8hrs','>8hrs'].map(v=>`<option ${(d.time||'')==v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tools currently used</label>
+        <div class="chips-row" id="chips-tools">
+          ${['Excel','NetSuite','Email','Carta','Manual','Other'].map(v=>`<div class="chip ${(d.tools||[]).includes(v)?'active':''}" onclick="toggleChip(${t.id},'tools','${v}',this)">${v}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">TARGET</div>
+      <div class="form-group">
+        <label class="form-label">Desired outcome</label>
+        <select class="form-select" onchange="updateBriefData(${t.id},'outcome',this.value)">
+          ${['Save time','Reduce errors','Better insights','More frequency'].map(v=>`<option ${(d.outcome||'')==v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <div class="chips-row">
+          ${['High','Medium','Low'].map(v=>`<div class="chip ${(d.priority||'')==v?'active':''}" onclick="selectChip(${t.id},'priority','${v}',this)">${v}</div>`).join('')}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Timeline</label>
+        <select class="form-select" onchange="updateBriefData(${t.id},'timeline',this.value)">
+          ${['This week','This month','This quarter','This year'].map(v=>`<option ${(d.timeline||'')==v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">AI RECOMMENDATION</div>
+      <div class="readonly-box">
+        <div class="rb-label">RECOMMENDED APPROACH</div>
+        <div><strong>Tool:</strong> ${cat.tools}</div>
+        <div><strong>Type:</strong> ${cat.type}</div>
+        <div style="margin-top:6px;">${cat.approach}</div>
+      </div>
+    </div>
+    <button class="btn-complete-brief" id="btn-brief-${t.id}" onclick="completeBrief(${t.id})" ${(!d.process||d.process.length<20)?'disabled':''}>
+      ${done?'&#10003; BRIEF COMPLETE':'MARK BRIEF COMPLETE'}
+    </button>`;
+  } else if(zone==='green'){
+    // Human Moat form
+    const d=brief.data||{};
+    const autoTasks=TASKS.filter(t=>getTaskZone(t)==='red').map(t=>t.name);
+    html+=`<div class="form-section">
+      <div class="form-section-title">WHY IRREPLACEABLE</div>
+      <div class="form-group">
+        <label class="form-label">What makes this uniquely you</label>
+        <textarea class="form-textarea" rows="3" id="f-unique" oninput="updateBriefData(${t.id},'unique',this.value)">${d.unique||''}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current mastery: <span id="mastery-val">${d.mastery||5}</span>/10</label>
+        <div class="range-row">
+          <input type="range" class="form-range" min="1" max="10" value="${d.mastery||5}"
+            id="f-mastery" oninput="document.getElementById('mastery-val').textContent=this.value;updateBriefData(${t.id},'mastery',+this.value)">
+          <span class="range-val">${d.mastery||5}</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">INVESTMENT</div>
+      <div class="form-group">
+        <label class="form-label">Weekly hours to protect: <span id="hrs-val">${d.hrs||4}</span>hrs</label>
+        <div class="range-row">
+          <input type="range" class="form-range" min="2" max="20" value="${d.hrs||4}"
+            oninput="document.getElementById('hrs-val').textContent=this.value;updateBriefData(${t.id},'hrs',+this.value)">
+          <span class="range-val">${d.hrs||4}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Skill to develop</label>
+        <input type="text" class="form-textarea" style="height:auto;resize:none;" value="${d.skill||''}"
+          oninput="updateBriefData(${t.id},'skill',this.value)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Relationship to deepen</label>
+        <input type="text" class="form-textarea" style="height:auto;resize:none;" value="${d.rel||''}"
+          oninput="updateBriefData(${t.id},'rel',this.value)">
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">AI FREES TIME FOR THIS</div>
+      <div class="readonly-box">
+        <div class="rb-label">CURRENTLY IN AUTOMATE NOW ZONE</div>
+        ${autoTasks.length>0?`<ul class="auto-frees-list">${autoTasks.map(n=>`<li>${n}</li>`).join('')}</ul>`:'<div style="color:var(--text3);">No tasks in Automate Now yet</div>'}
+      </div>
+    </div>
+    <button class="btn-complete-brief" id="btn-brief-${t.id}" onclick="completeBrief(${t.id})" ${(!d.unique||d.unique.length<20)?'disabled':''}>
+      ${done?'&#10003; PLAN COMPLETE':'MARK PLAN COMPLETE'}
+    </button>`;
+  } else {
+    // AI-Augmented form
+    const d=brief.data||{};
+    html+=`<div class="form-section">
+      <div class="form-section-title">BREAKDOWN</div>
+      <div class="form-group">
+        <label class="form-label">Your role in this task</label>
+        <textarea class="form-textarea" rows="2" id="f-role" oninput="updateBriefData(${t.id},'role',this.value)">${d.role||''}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">AI handles</label>
+        <div class="chips-row">
+          ${['Data gathering','First draft','Scheduling','Exception flagging','Formatting','Summarization'].map(v=>`<div class="chip ${(d.aihandles||[]).includes(v)?'active':''}" onclick="toggleChip(${t.id},'aihandles','${v}',this)">${v}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">TIME</div>
+      <div class="form-group">
+        <label class="form-label">Current time per week</label>
+        <select class="form-select" onchange="updateBriefData(${t.id},'curtime',this.value)">
+          ${['<1hr','1-2hrs','2-4hrs','4-8hrs','>8hrs'].map(v=>`<option ${(d.curtime||'')==v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target time with AI</label>
+        <select class="form-select" onchange="updateBriefData(${t.id},'tartime',this.value)">
+          ${['<30min','<1hr','1-2hrs','2-4hrs'].map(v=>`<option ${(d.tartime||'')==v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">APPROACH</div>
+      <div class="readonly-box">
+        <div class="rb-label">RECOMMENDED</div>
+        <div>${cat.approach}</div>
+      </div>
+    </div>
+    <button class="btn-complete-brief" id="btn-brief-${t.id}" onclick="completeBrief(${t.id})" ${(!d.role||d.role.length<20)?'disabled':''}>
+      ${done?'&#10003; BRIEF COMPLETE':'MARK BRIEF COMPLETE'}
+    </button>`;
+  }
+  area.innerHTML=html;
+}
+
+function updateBriefData(id,key,val){
+  if(!G.briefs[id])G.briefs[id]={complete:false,data:{}};
+  G.briefs[id].data[key]=val;
+  // check enable/disable button
+  const t=TASKS.find(t=>t.id===id);
+  if(!t)return;
+  const zone=getTaskZone(t);
+  const d=G.briefs[id].data;
+  let canComplete=false;
+  if(zone==='red')canComplete=(d.process&&d.process.length>=20);
+  else if(zone==='green')canComplete=(d.unique&&d.unique.length>=20);
+  else canComplete=(d.role&&d.role.length>=20);
+  const btn=document.getElementById('btn-brief-'+id);
+  if(btn){if(canComplete)btn.removeAttribute('disabled');else btn.setAttribute('disabled','');}
+  saveState();
+  renderS3Preview();
+  updateScore();
+}
+
+function toggleChip(id,key,val,el){
+  if(!G.briefs[id])G.briefs[id]={complete:false,data:{}};
+  let arr=G.briefs[id].data[key]||[];
+  if(arr.includes(val))arr=arr.filter(v=>v!==val);
+  else arr.push(val);
+  G.briefs[id].data[key]=arr;
+  el.classList.toggle('active',arr.includes(val));
+  saveState();
+  renderS3Preview();
+}
+function selectChip(id,key,val,el){
+  if(!G.briefs[id])G.briefs[id]={complete:false,data:{}};
+  G.briefs[id].data[key]=val;
+  const row=el.parentElement;
+  row.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  saveState();
+  renderS3Preview();
+}
+
+function completeBrief(id){
+  if(!G.briefs[id])G.briefs[id]={complete:false,data:{}};
+  G.briefs[id].complete=true;
+  saveState();
+  renderS3TaskList();
+  renderS3Form();
+  renderS3Preview();
+  checkActionGate();
+  updateScore();
+}
+
+function checkActionGate(){
+  const autoDone=TASKS.some(t=>getTaskZone(t)==='red'&&G.briefs[t.id]&&G.briefs[t.id].complete);
+  const moatDone=TASKS.some(t=>getTaskZone(t)==='green'&&G.briefs[t.id]&&G.briefs[t.id].complete);
+  const gateEl=document.getElementById('s3-gate-check');
+  if(gateEl){
+    gateEl.querySelector('#gc-auto').textContent=autoDone?'&#10003; Automate Now brief complete':'&#9744; Complete 1 Automate Now brief';
+    gateEl.querySelector('#gc-moat').textContent=moatDone?'&#10003; Human Moat plan complete':'&#9744; Complete 1 Human Moat plan';
+  }
+  const btn=document.getElementById('btn-lock-action');
+  if(autoDone&&moatDone){btn.classList.add('enabled');btn.removeAttribute('disabled');}
+  else{btn.classList.remove('enabled');btn.setAttribute('disabled','');}
+  renderS3Preview();
+}
+
+function renderS3Preview(){
+  const area=document.getElementById('s3-preview-area');
+  const t=TASKS.find(t=>t.id===G.selectedTaskId);
+  const autoDone=TASKS.some(t=>getTaskZone(t)==='red'&&G.briefs[t.id]&&G.briefs[t.id].complete);
+  const moatDone=TASKS.some(t=>getTaskZone(t)==='green'&&G.briefs[t.id]&&G.briefs[t.id].complete);
+  const gateHtml=`<div class="gate-check-box" id="s3-gate-check">
+    <div style="font-size:9px;font-weight:700;letter-spacing:2px;color:var(--text3);margin-bottom:6px;">UNLOCK GATE</div>
+    <div class="gate-check-row"><span class="gate-check-icon">${autoDone?'&#9989;':'&#9744;'}</span><span id="gc-auto">${autoDone?'Automate Now brief complete':'Complete 1 Automate Now brief'}</span></div>
+    <div class="gate-check-row"><span class="gate-check-icon">${moatDone?'&#9989;':'&#9744;'}</span><span id="gc-moat">${moatDone?'Human Moat plan complete':'Complete 1 Human Moat plan'}</span></div>
+  </div>`;
+
+  if(!t){
+    area.innerHTML=`<div class="preview-title">BRIEF PREVIEW</div>${gateHtml}<div class="preview-empty">Select and fill a task brief to see the preview</div>`;
+    return;
+  }
+  const zone=getTaskZone(t);
+  const brief=G.briefs[t.id]||{};
+  const d=brief.data||{};
+  const done=brief.complete;
+  const cat=CAT_AUTO[t.cat]||CAT_AUTO["Finance Ops"];
+  let previewHtml='';
+  if(done)previewHtml+=`<div class="brief-done-banner">&#10003; BRIEF COMPLETE</div>`;
+  if(zone==='red'){
+    const tools=(d.tools||[]).join(', ')||'–';
+    previewHtml+=`<div class="brief-preview">
+<div class="ph">AUTOMATION BRIEF</div>
+<div class="ps">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</div>
+<b>TASK:</b> ${t.name}
+<b>CATEGORY:</b> ${t.cat}&nbsp;&nbsp;|&nbsp;&nbsp;<b>ZONE:</b> <span class="pr">Automate Now</span>
+<div class="sep">&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;</div>
+<div class="ps">CURRENT STATE</div>
+Process: ${d.process||'–'}
+Time: ${d.time||'–'}&nbsp;|&nbsp;Tools: ${tools}
+Goal: ${d.outcome||'–'}
+
+<div class="ps">AI RECOMMENDATION</div>
+Tool: ${cat.tools}
+Type: ${cat.type}
+${cat.approach}
+
+<div class="ps">STEPS</div>
+${cat.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}
+
+Priority: ${d.priority||'–'}&nbsp;|&nbsp;Timeline: ${d.timeline||'–'}
+<span class="pa">Risk: ${cat.risk}</span>
+    </div>`;
+  } else if(zone==='green'){
+    const autoTasks=TASKS.filter(t=>getTaskZone(t)==='red').map(t=>t.name);
+    previewHtml+=`<div class="brief-preview">
+<div class="ph">DEEPENING PLAN</div>
+<div class="pg">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</div>
+<b>TASK:</b> ${t.name}
+<b>CATEGORY:</b> ${t.cat}&nbsp;&nbsp;|&nbsp;&nbsp;<b>ZONE:</b> <span class="pg">Human Moat</span>
+<div class="sep">&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;</div>
+<div class="pg">WHY IRREPLACEABLE</div>
+${d.unique||'–'}
+
+MASTERY: ${d.mastery||5}/10
+
+<div class="pg">INVESTMENT</div>
+${d.hrs||4}hrs/week protected
+Skill: ${d.skill||'–'}&nbsp;|&nbsp;Relationship: ${d.rel||'–'}
+
+<div class="pg">AI FREES TIME FOR THIS:</div>
+${autoTasks.length>0?autoTasks.join(', '):'(none yet)'}
+
+${cat.approach}
+    </div>`;
+  } else {
+    const aiHandles=(d.aihandles||[]).join(', ')||'–';
+    previewHtml+=`<div class="brief-preview">
+<div class="ph">AUGMENTATION PLAN</div>
+<div class="pa">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</div>
+<b>TASK:</b> ${t.name}
+<b>CATEGORY:</b> ${t.cat}&nbsp;&nbsp;|&nbsp;&nbsp;<b>ZONE:</b> <span class="pa">AI-Augmented</span>
+<div class="sep">&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;</div>
+My role: ${d.role||'–'}
+AI handles: ${aiHandles}
+
+${cat.approach}
+
+<div class="pa">STEPS</div>
+${cat.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}
+
+Time: ${d.curtime||'–'} &rarr; ${d.tartime||'–'}
+<span class="pa">Risk: ${cat.risk}</span>
+    </div>`;
+  }
+  area.innerHTML=`<div class="preview-title">BRIEF PREVIEW</div>${gateHtml}${previewHtml}`;
+}
+
+function lockAction(){
+  const btn=document.getElementById('btn-lock-action');
+  if(!btn.classList.contains('enabled'))return;
+  const overlay=document.getElementById('flash-overlay');
+  overlay.textContent='ACTION PLAN LOCKED';
+  overlay.style.background='#00c864';
+  completeStep(3);
+}
+
+// ═══════════════════ STEP 4 ═══════════════════
+function initStep4(){
+  // restore commitments
+  const c=G.commitments;
+  document.getElementById('commit-a').value=c.a||'';
+  document.getElementById('commit-b').value=c.b||'';
+  document.getElementById('commit-c').value=c.c||'';
+  if(c.da)document.getElementById('commit-date-a').value=c.da;
+  if(c.db)document.getElementById('commit-date-b').value=c.db;
+  if(c.dc)document.getElementById('commit-date-c').value=c.dc;
+  if(G.missionComplete){
+    document.getElementById('mission-complete-label').classList.add('show');
+    document.getElementById('btn-export').classList.add('pulse');
+  }
+  renderYOY();
+  updateScore();
+}
+function animateScoreBars(){
+  setTimeout(()=>{
+    updateScore();
+  },100);
+}
+function saveCommit(){
+  G.commitments.a=document.getElementById('commit-a').value;
+  G.commitments.b=document.getElementById('commit-b').value;
+  G.commitments.c=document.getElementById('commit-c').value;
+  G.commitments.da=document.getElementById('commit-date-a').value;
+  G.commitments.db=document.getElementById('commit-date-b').value;
+  G.commitments.dc=document.getElementById('commit-date-c').value;
+  saveState();
+  updateScore();
+  checkMissionBtn();
+}
+function checkMissionBtn(){
+  const a=G.commitments.a||'',b=G.commitments.b||'',c=G.commitments.c||'';
+  const ok=a.length>=10&&b.length>=10&&c.length>=10;
+  const btn=document.getElementById('btn-complete-mission');
+  if(btn){if(ok)btn.removeAttribute('disabled');else btn.setAttribute('disabled','');}
+}
+function completeMission(){
+  if(G.missionComplete)return;
+  G.missionComplete=true;
+  const score=calcScore();
+  saveYearScore(G.year,score);
+  saveState();
+  confetti();
+  const wrap=document.getElementById('score-card-wrap');
+  if(wrap){wrap.classList.add('score-bounce');setTimeout(()=>wrap.classList.remove('score-bounce'),600);}
+  document.getElementById('mission-complete-label').classList.add('show');
+  document.getElementById('btn-export').classList.add('pulse');
+  if(!G.completedSteps.includes(4)){
+    G.completedSteps.push(4);
+    saveState();
+    updateProgressBar();
+  }
+  renderYOY();
+}
+function renderYOY(){
+  const scores=getAllScores();
+  const el=document.getElementById('yoy-content');
+  if(!el)return;
+  const entries=Object.entries(scores).filter(([y])=>parseInt(y)!==G.year).sort((a,b)=>a[0]-b[0]);
+  if(entries.length===0){
+    el.innerHTML='This is your first audit. Come back in '+(G.year+1)+' to track progress.';
+    el.className='yoy-empty';
+    return;
+  }
+  el.className='';
+  el.innerHTML=entries.map(([y,s])=>`<div class="yoy-row"><span>${y}</span><strong>${s}/100</strong></div>`).join('');
+}
+
+// ═══════════════════ SCORE ═══════════════════
+function calcScore(){
+  const total=TASKS.length||1;
+  const autoCount=TASKS.filter(t=>getTaskZone(t)==='red').length;
+  const moatCount=TASKS.filter(t=>getTaskZone(t)==='green').length;
+  const completedBriefs=Object.values(G.briefs).filter(b=>b.complete).length;
+  const a=G.commitments.a||'',b=G.commitments.b||'',c=G.commitments.c||'';
+  const totalChars=a.length+b.length+c.length;
+  const s1=Math.round((autoCount/total)*25);
+  const s2=Math.round((moatCount/total)*25);
+  const s3=Math.min(completedBriefs,5)*5;
+  const s4=Math.round(Math.min(totalChars,300)/300*25);
+  return {auto:s1,moat:s2,action:s3,commit:s4,total:s1+s2+s3+s4};
+}
+function updateScore(){
+  const s=calcScore();
+  document.getElementById('score-val').textContent=s.total;
+  // step 4 score card
+  const bigEl=document.getElementById('score-big');
+  if(bigEl)bigEl.textContent=s.total;
+  const bars=[
+    {id:'sb-auto',val:s.auto,max:25},
+    {id:'sb-moat',val:s.moat,max:25},
+    {id:'sb-action',val:s.action,max:25},
+    {id:'sb-commit',val:s.commit,max:25}
+  ];
+  bars.forEach(b=>{
+    const v=document.getElementById(b.id+'-val');
+    const f=document.getElementById(b.id+'-fill');
+    if(v)v.textContent=b.val+' / '+b.max;
+    if(f)f.style.width=Math.round((b.val/b.max)*100)+'%';
+  });
+}
+
+// ═══════════════════ CONFETTI ═══════════════════
+function confetti(){
+  const colors=['#ff5020','#ffb800','#00c864','#1a6bff','#ffffff'];
+  for(let i=0;i<20;i++){
+    const el=document.createElement('div');
+    el.style.cssText=`position:fixed;width:8px;height:8px;border-radius:2px;
+      background:${colors[i%colors.length]};
+      left:${Math.random()*100}vw;top:-10px;
+      animation:fall ${0.8+Math.random()*0.8}s ease-in forwards;
+      animation-delay:${Math.random()*0.5}s;z-index:9999;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),2000);
+  }
+}
+
+// ═══════════════════ EXPORT ═══════════════════
+function exportAudit(){
+  const s=calcScore();
+  const date=new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'});
+  const zones={red:[],amber:[],green:[]};
+  TASKS.forEach(t=>zones[getTaskZone(t)].push(t));
+  let txt=`STOP BEING A ROBOT – HUMAN EDGE AUDIT\n`;
+  txt+=`Year: ${G.year}  |  Exported: ${date}\n`;
+  txt+=`${'='.repeat(50)}\n\n`;
+  txt+=`FINAL SCORE: ${s.total}/100\n`;
+  txt+=`  Automation Potential:  ${s.auto}/25\n`;
+  txt+=`  Moat Strength:         ${s.moat}/25\n`;
+  txt+=`  Action Clarity:        ${s.action}/25\n`;
+  txt+=`  Commitment Depth:      ${s.commit}/25\n`;
+  txt+=`\n${'='.repeat(50)}\n`;
+  txt+=`STEP 2 – AUDIT MATRIX\n${'='.repeat(50)}\n\n`;
+  txt+=`AUTOMATE NOW (${zones.red.length} tasks):\n`;
+  zones.red.forEach(t=>txt+=`  - ${t.name} [${t.cat}]\n`);
+  txt+=`\nAI-AUGMENTED (${zones.amber.length} tasks):\n`;
+  zones.amber.forEach(t=>txt+=`  - ${t.name} [${t.cat}]\n`);
+  txt+=`\nHUMAN MOAT (${zones.green.length} tasks):\n`;
+  zones.green.forEach(t=>txt+=`  - ${t.name} [${t.cat}]\n`);
+  txt+=`\n${'='.repeat(50)}\n`;
+  txt+=`STEP 3 – ACTION BRIEFS\n${'='.repeat(50)}\n\n`;
+  TASKS.forEach(t=>{
+    const b=G.briefs[t.id];
+    if(b&&b.complete){
+      const zone=getTaskZone(t);
+      const d=b.data||{};
+      const cat=CAT_AUTO[t.cat]||CAT_AUTO["Finance Ops"];
+      txt+=`TASK: ${t.name} [${getZoneName(zone)}]\n`;
+      txt+=`Category: ${t.cat}\n`;
+      if(zone==='red'){
+        txt+=`Process: ${d.process||'–'}\nTime: ${d.time||'–'} | Tools: ${(d.tools||[]).join(', ')||'–'}\n`;
+        txt+=`Outcome: ${d.outcome||'–'} | Priority: ${d.priority||'–'} | Timeline: ${d.timeline||'–'}\n`;
+        txt+=`AI Tool: ${cat.tools}\n`;
+      } else if(zone==='green'){
+        txt+=`Why irreplaceable: ${d.unique||'–'}\nMastery: ${d.mastery||5}/10\n`;
+        txt+=`Hrs/week: ${d.hrs||4} | Skill: ${d.skill||'–'} | Relationship: ${d.rel||'–'}\n`;
+      } else {
+        txt+=`My role: ${d.role||'–'}\nAI handles: ${(d.aihandles||[]).join(', ')||'–'}\n`;
+        txt+=`Time: ${d.curtime||'–'} → ${d.tartime||'–'}\n`;
+      }
+      txt+=`\n`;
+    }
+  });
+  txt+=`${'='.repeat(50)}\n`;
+  txt+=`STEP 4 – COMMITMENTS\n${'='.repeat(50)}\n\n`;
+  txt+=`BY ${G.commitments.da||'[date]'} I WILL AUTOMATE:\n${G.commitments.a||'–'}\n\n`;
+  txt+=`BY ${G.commitments.db||'[date]'} I WILL GO DEEPER ON:\n${G.commitments.b||'–'}\n\n`;
+  txt+=`BY ${G.commitments.dc||'[date]'} I WILL STOP DOING:\n${G.commitments.c||'–'}\n`;
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`human-edge-audit-${G.year}.txt`;
+  a.click();
+}
+
+// ═══════════════════ INIT ═══════════════════
+function init(){
+  loadState();
+  updateProgressBar();
+  updateScore();
+  // show correct step
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('step'+G.currentStep).classList.add('active');
+  document.getElementById('year-select').value=G.year;
+  document.getElementById('s1-year-badge').textContent='YEAR '+G.year;
+  if(G.currentStep===2)initStep2();
+  if(G.currentStep===3)initStep3();
+  if(G.currentStep===4){initStep4();setTimeout(animateScoreBars,200);}
+  checkMissionBtn();
+}
+window.addEventListener('DOMContentLoaded',init);
+// handle window resize for matrix
+window.addEventListener('resize',()=>{
+  if(G.currentStep===2)renderMatrix();
+});
+</script>
+</body>
+</html>

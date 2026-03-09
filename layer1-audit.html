@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Only You Can Do – Annual Audit</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#08081a;color:#e4e4f0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;background:#0c0c22;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.hdr-left h1{font-size:17px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:#fff}
+.hdr-left p{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-top:2px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.btn-edit{background:rgba(255,255,255,.07);color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-edit:hover{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.btn-edit.active{background:rgba(26,107,255,.2);color:#6ba3ff;border-color:rgba(26,107,255,.3)}
+.year-sel{display:flex;background:rgba(255,255,255,.05);border-radius:8px;padding:3px;gap:2px}
+.yr-btn{padding:5px 13px;border:none;background:transparent;color:rgba(255,255,255,.38);border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.04em;transition:all .15s}
+.yr-btn:hover{color:rgba(255,255,255,.75)}
+.yr-btn.on{background:#1a6bff;color:#fff}
+.main{display:flex;flex:1;overflow:hidden}
+.mwrap{flex:1;display:flex;flex-direction:column;padding:10px 0 4px 10px;min-width:0}
+.mx-top{display:flex;align-items:stretch;flex:1;min-height:0}
+.y-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:4px 7px 20px 0;width:76px;flex-shrink:0}
+.y-lbl{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.22);text-align:right;line-height:1.4}
+.matrix{flex:1;position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07);min-width:0;background:#0a0a1e}
+.zb{position:absolute;top:0;bottom:0;pointer-events:none;z-index:0}
+.zb-ai{left:0;width:33.33%;background:linear-gradient(90deg,rgba(255,70,20,.13) 0%,rgba(255,70,20,.04) 100%)}
+.zb-aug{left:33.33%;width:33.33%;background:rgba(255,175,0,.04)}
+.zb-hum{left:66.66%;right:0;background:linear-gradient(90deg,rgba(0,190,90,.04) 0%,rgba(0,190,90,.13) 100%)}
+.vd{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.055);pointer-events:none;z-index:1}
+.hg{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.035);pointer-events:none;z-index:1}
+.zone-labels{position:absolute;bottom:0;left:0;right:0;display:flex;pointer-events:none;z-index:2}
+.zl{flex:1;text-align:center;font-size:8px;letter-spacing:.17em;text-transform:uppercase;font-weight:800;padding-bottom:4px}
+.zl-ai{color:rgba(255,100,40,.5)}.zl-aug{color:rgba(255,180,0,.5)}.zl-hum{color:rgba(0,200,90,.5)}
+.frontier{position:absolute;top:0;bottom:0;width:28px;pointer-events:none;z-index:6;transition:left .55s cubic-bezier(.4,0,.2,1);transform:translateX(-50%)}
+.frontier-dash{position:absolute;top:0;bottom:0;left:50%;width:1px;background:repeating-linear-gradient(to bottom,rgba(90,150,255,.75) 0,rgba(90,150,255,.75) 5px,transparent 5px,transparent 10px)}
+.frontier-tag{position:absolute;top:9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:7.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:rgba(90,150,255,.88);background:rgba(8,8,26,.88);padding:2px 5px;border-radius:3px;border:1px solid rgba(90,150,255,.28)}
+.card{position:absolute;padding:4px 8px;border-radius:5px;font-size:10px;font-weight:500;cursor:grab;user-select:none;max-width:132px;line-height:1.35;transition:box-shadow .12s,opacity .12s;z-index:10;border:1px solid transparent;word-break:break-word}
+.card:hover{z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.card.dragging{cursor:grabbing;z-index:100;box-shadow:0 8px 28px rgba(0,0,0,.6);transition:none;transform:scale(1.05)}
+.card.zone-ai{background:rgba(255,70,20,.18);border-color:rgba(255,90,30,.38);color:#ffbba0}
+.card.zone-aug{background:rgba(255,175,0,.14);border-color:rgba(255,175,0,.35);color:#ffe090}
+.card.zone-hum{background:rgba(0,190,90,.14);border-color:rgba(0,190,90,.35);color:#90ffcc}
+.card.at-risk{animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,140,0,.0)}50%{box-shadow:0 0 10px 2px rgba(255,140,0,.28)}}
+.card.hl{outline:2px solid rgba(255,255,255,.55);z-index:25}
+.x-axis{display:flex;justify-content:space-between;padding:5px 0 1px 0;flex-shrink:0}
+.x-lbl{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.22)}
+.sidebar{width:232px;flex-shrink:0;padding:11px;border-left:1px solid rgba(255,255,255,.055);display:flex;flex-direction:column;gap:9px;overflow-y:auto;background:rgba(0,0,0,.08)}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.sb-hdr{font-size:8.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.zblock{border-radius:8px;padding:9px 10px;background:rgba(255,255,255,.033)}
+.zblock-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.zblock-name{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.zblock-sub{font-size:8.5px;color:rgba(255,255,255,.32);margin-top:1px}
+.zblock-count{font-size:21px;font-weight:900;line-height:1}
+.zblock.hum .zblock-name,.zblock.hum .zblock-count{color:#00c864}
+.zblock.aug .zblock-name,.zblock.aug .zblock-count{color:#ffb800}
+.zblock.ai  .zblock-name,.zblock.ai  .zblock-count{color:#ff5020}
+.ztlist{list-style:none;display:flex;flex-direction:column;gap:1px}
+.zti{font-size:9px;color:rgba(255,255,255,.36);padding:1.5px 0 1.5px 7px;border-left:2px solid transparent;cursor:pointer;transition:color .1s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zti:hover{color:rgba(255,255,255,.8)}
+.zblock.hum .zti{border-color:rgba(0,200,90,.35)}
+.zblock.aug .zti{border-color:rgba(255,180,0,.35)}
+.zblock.ai  .zti{border-color:rgba(255,80,30,.35)}
+.frinsight{background:rgba(90,150,255,.08);border:1px solid rgba(90,150,255,.18);border-radius:7px;padding:8px 10px;font-size:9.5px;color:rgba(90,150,255,.82);line-height:1.55;display:none}
+.bot{flex-shrink:0;padding:8px 16px;border-top:1px solid rgba(255,255,255,.055);background:#0c0c22;display:flex;align-items:center;gap:10px}
+.insight{font-size:11.5px;color:rgba(255,255,255,.48);white-space:nowrap}
+.insight strong{color:#4d9bff}.insight em{color:#00c864;font-style:normal}
+.prompt-wrap{flex:1;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border-radius:7px;padding:6px 10px;min-width:0;border:1px solid rgba(255,255,255,.055)}
+.prompt-label{font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.22);white-space:nowrap}
+.prompt-txt{flex:1;font-size:10px;color:rgba(255,255,255,.33);font-family:'SF Mono',Monaco,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.btn{border:none;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;padding:6px 12px;transition:all .15s;white-space:nowrap;letter-spacing:.02em}
+.btn-copy{background:rgba(26,107,255,.14);color:rgba(100,160,255,.88);border:1px solid rgba(26,107,255,.22)}
+.btn-copy:hover{background:rgba(26,107,255,.28)}
+.btn-export{background:#1a6bff;color:#fff}
+.btn-export:hover{background:#2a7bff}
+
+/* ── EDIT PANEL ──────────────────────────────────────────────────────────── */
+.edit-panel{display:none;flex-direction:column;gap:6px;flex:1;overflow:hidden}
+.edit-panel.visible{display:flex}
+.sidebar-zones{display:flex;flex-direction:column;gap:9px;flex:1;overflow-y:auto}
+.sidebar-zones.hidden{display:none}
+.edit-hdr{display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.edit-hdr-title{font-size:8.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.edit-hdr-right{display:flex;align-items:center;gap:8px}
+.edit-count{font-size:9px;color:rgba(255,255,255,.22)}
+.edit-reset{font-size:9px;color:rgba(90,150,255,.6);cursor:pointer;text-decoration:underline;border:none;background:none;padding:0}
+.edit-reset:hover{color:rgba(90,150,255,.9)}
+.edit-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.edit-list::-webkit-scrollbar{width:3px}.edit-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.edit-row{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:5px;background:rgba(255,255,255,.03)}
+.edit-row:hover{background:rgba(255,255,255,.055)}
+.zone-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.edit-task-name{flex:1;font-size:10px;color:rgba(255,255,255,.65);cursor:text;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edit-del{border:none;background:none;color:rgba(255,255,255,.25);cursor:pointer;font-size:13px;padding:0 2px;line-height:1;flex-shrink:0}
+.edit-del:hover{color:#ff5020}
+.edit-rename-input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(26,107,255,.4);border-radius:3px;color:#fff;font-size:10px;padding:1px 5px;outline:none;min-width:0}
+.edit-add-area{display:flex;gap:5px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;flex-wrap:wrap}
+.new-task-input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:5px;color:#fff;font-size:10px;padding:5px 8px;outline:none}
+.new-task-input:focus{border-color:rgba(26,107,255,.4)}
+.new-cat-select{background:#0c0c22;border:1px solid rgba(255,255,255,.1);border-radius:5px;color:rgba(255,255,255,.6);font-size:9.5px;padding:5px 4px;cursor:pointer;max-width:96px}
+.edit-add-btn{background:rgba(0,200,100,.15);border:1px solid rgba(0,200,100,.3);color:#00c864;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.edit-add-btn:hover{background:rgba(0,200,100,.25)}
+.edit-done-btn{width:100%;background:rgba(26,107,255,.15);border:1px solid rgba(26,107,255,.3);color:#6ba3ff;border-radius:6px;padding:7px;font-size:11px;font-weight:700;cursor:pointer;margin-top:2px;flex-shrink:0}
+.edit-done-btn:hover{background:rgba(26,107,255,.28)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <h1>WHAT ONLY YOU CAN DO</h1>
+    <p>Annual Human vs Robot Audit &mdash; Head of Finance, EquityBee</p>
+  </div>
+  <div class="hdr-right">
+    <button class="btn-edit" id="editBtn" onclick="toggleEditMode()">Edit Tasks</button>
+    <div class="year-sel" id="yearSel">
+      <button class="yr-btn on" data-yr="2026">2026</button>
+      <button class="yr-btn" data-yr="2027">2027</button>
+      <button class="yr-btn" data-yr="2028">2028</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="mwrap">
+    <div class="mx-top">
+      <div class="y-axis">
+        <div class="y-lbl">High<br>Impact</div>
+        <div class="y-lbl" style="opacity:.45">Mid</div>
+        <div class="y-lbl">Low<br>Impact</div>
+      </div>
+      <div class="matrix" id="matrix">
+        <div class="zb zb-ai"></div>
+        <div class="zb zb-aug"></div>
+        <div class="zb zb-hum"></div>
+        <div class="vd" style="left:33.33%"></div>
+        <div class="vd" style="left:66.66%"></div>
+        <div class="hg" style="top:25%"></div>
+        <div class="hg" style="top:50%"></div>
+        <div class="hg" style="top:75%"></div>
+        <div class="zone-labels">
+          <div class="zl zl-ai">AUTOMATE NOW</div>
+          <div class="zl zl-aug">AI-AUGMENTED</div>
+          <div class="zl zl-hum">HUMAN MOAT</div>
+        </div>
+        <div class="frontier" id="frontier">
+          <div class="frontier-dash"></div>
+          <div class="frontier-tag" id="frontierTag">AI FRONTIER 2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="x-axis" style="padding-left:76px">
+      <div class="x-lbl">FULLY AI</div>
+      <div class="x-lbl">AI-AUGMENTED</div>
+      <div class="x-lbl">FULLY HUMAN</div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sb-hdr">Your Audit</div>
+
+    <!-- Zone blocks (shown in normal mode) -->
+    <div class="sidebar-zones" id="sidebarZones">
+      <div class="zblock hum">
+        <div class="zblock-top">
+          <div><div class="zblock-name">Human Moat</div><div class="zblock-sub">Protect &amp; invest in these</div></div>
+          <div class="zblock-count" id="cHum">0</div>
+        </div>
+        <ul class="ztlist" id="lHum"></ul>
+      </div>
+      <div class="zblock aug">
+        <div class="zblock-top">
+          <div><div class="zblock-name">AI-Augmented</div><div class="zblock-sub">Human leads, AI assists</div></div>
+          <div class="zblock-count" id="cAug">0</div>
+        </div>
+        <ul class="ztlist" id="lAug"></ul>
+      </div>
+      <div class="zblock ai">
+        <div class="zblock-top">
+          <div><div class="zblock-name">Automate Now</div><div class="zblock-sub">Delegate to AI immediately</div></div>
+          <div class="zblock-count" id="cAi">0</div>
+        </div>
+        <ul class="ztlist" id="lAi"></ul>
+      </div>
+      <div class="frinsight" id="frInsight"></div>
+    </div>
+
+    <!-- Edit panel (shown in edit mode) -->
+    <div class="edit-panel" id="editPanel">
+      <div class="edit-hdr">
+        <div class="edit-hdr-title">TASK LIBRARY</div>
+        <div class="edit-hdr-right">
+          <span class="edit-count" id="editCount">0 tasks</span>
+          <button class="edit-reset" onclick="resetToDefaults()">Reset to defaults</button>
+        </div>
+      </div>
+      <div class="edit-list" id="editList"></div>
+      <div class="edit-add-area">
+        <input class="new-task-input" id="newTaskInput" type="text" placeholder="New task name" onkeydown="if(event.key==='Enter')addNewTask()">
+        <select class="new-cat-select" id="newTaskCat">
+          <option>Finance Ops</option>
+          <option>Reporting</option>
+          <option>Systems</option>
+          <option>Equity Ops</option>
+          <option>People</option>
+          <option>Strategy</option>
+          <option>Tax / Legal</option>
+          <option>Compliance</option>
+          <option>Audit</option>
+          <option>Planning</option>
+          <option>Leadership</option>
+          <option>Knowledge</option>
+          <option>Inv. Relations</option>
+        </select>
+        <button class="edit-add-btn" onclick="addNewTask()">+ Add</button>
+      </div>
+      <button class="edit-done-btn" onclick="toggleEditMode()">Done</button>
+    </div>
+  </aside>
+</div>
+
+<div class="bot">
+  <div class="insight" id="insight">Loading...</div>
+  <div class="prompt-wrap">
+    <div class="prompt-label">AUDIT SUMMARY</div>
+    <div class="prompt-txt" id="promptTxt">–</div>
+    <button class="btn btn-copy" id="copyBtn" onclick="copyAudit()">Copy</button>
+  </div>
+  <button class="btn btn-export" onclick="exportAudit()">Export Full Audit</button>
+</div>
+
+<script>
+'use strict';
+
+const STORAGE_KEY = 'hvr-audit-tasks-v1';
+
+// x: 0=fully AI … 100=fully Human
+// y: 0=low impact … 100=high impact  (CSS top = (100-y)%)
+const DEFAULT_TASKS = [
+  // AUTOMATE NOW
+  { id:  1, name:"Checkrun",               x:12, y:32, cat:"Finance Ops" },
+  { id:  2, name:"IL Revenue PTEP BO WP",  x:18, y:45, cat:"Reporting"   },
+  { id:  3, name:"NetSuite Period Lock",   x: 8, y:20, cat:"Systems"     },
+  { id:  4, name:"Money Movement Planning",x:22, y:60, cat:"Finance Ops" },
+  { id:  5, name:"Bank Payroll Approvals", x:14, y:72, cat:"Finance Ops" },
+  { id:  6, name:"Dennis Reports Sharing", x:25, y:83, cat:"Reporting"   },
+  { id:  7, name:"Carta Platform Admin",   x:10, y:91, cat:"Equity Ops"  },
+  // AI-AUGMENTED
+  { id:  8, name:"Cash Planning",          x:37, y:78, cat:"Finance Ops" },
+  { id:  9, name:"Treasury Report",        x:44, y:68, cat:"Reporting"   },
+  { id: 10, name:"Month-end Close",        x:36, y:88, cat:"Finance Ops" },
+  { id: 11, name:"Payroll Review IL",      x:50, y:58, cat:"Finance Ops" },
+  { id: 12, name:"Revenue Reconciliation", x:41, y:48, cat:"Finance Ops" },
+  { id: 13, name:"Transfer Pricing Calc",  x:55, y:37, cat:"Tax / Legal" },
+  { id: 14, name:"NSAR Regulatory",        x:58, y:65, cat:"Compliance"  },
+  { id: 15, name:"Annual Audit 2024",      x:48, y:82, cat:"Audit"       },
+  { id: 16, name:"Galdana Audit",          x:63, y:88, cat:"Audit"       },
+  { id: 17, name:"Planning Next Week",     x:60, y:27, cat:"Planning"    },
+  { id: 18, name:"1:1 with Shira",         x:38, y:37, cat:"People"      },
+  { id: 19, name:"Company All-Hands",      x:61, y:44, cat:"Leadership"  },
+  // HUMAN MOAT
+  { id: 20, name:"Strategy Time",          x:88, y:95, cat:"Strategy"         },
+  { id: 21, name:"PSG Capital DD",         x:78, y:92, cat:"Inv. Relations"   },
+  { id: 22, name:"1:1 with Adi",           x:75, y:82, cat:"People"           },
+  { id: 23, name:"1:1 with Yaeli",         x:83, y:86, cat:"People"           },
+  { id: 24, name:"1:1 with Michal",        x:70, y:76, cat:"People"           },
+  { id: 25, name:"OKR Planning & Review",  x:85, y:88, cat:"Strategy"         },
+  { id: 26, name:"Tax Strategy – KPMG",    x:74, y:85, cat:"Tax / Legal"      },
+  { id: 27, name:"Convertible Loan Tax",   x:69, y:65, cat:"Tax / Legal"      },
+  { id: 28, name:"Performance Reviews",    x:84, y:71, cat:"People"           },
+  { id: 29, name:"Bar-Ilan Teaching",      x:92, y:74, cat:"Knowledge"        },
+  { id: 30, name:"Option Repricing",       x:73, y:70, cat:"Strategy"         },
+  { id: 31, name:"1:1 with Osher",         x:80, y:64, cat:"People"           },
+  { id: 32, name:"Beyond the Books",       x:94, y:59, cat:"Knowledge"        },
+  { id: 33, name:"Cross-func HR/Finance",  x:72, y:54, cat:"Leadership"       },
+  { id: 34, name:"SLS Financial Model",    x:81, y:93, cat:"Inv. Relations"   },
+];
+
+// Mutable working copy
+let TASKS = loadTasks();
+
+// AI frontier % per year
+const FRONTIER = { 2026:42, 2027:57, 2028:70 };
+
+let currentYear = 2026;
+let dragging = null;
+let editMode = false;
+let nextId = Math.max(...TASKS.map(t => t.id)) + 1;
+
+// ── PERSISTENCE ──────────────────────────────────────────────────────────────
+function loadTasks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch(e) {}
+  return DEFAULT_TASKS.map(t => Object.assign({}, t));
+}
+
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(TASKS));
+}
+
+// ── ZONE DOT COLOR ────────────────────────────────────────────────────────────
+function zoneDotColor(x) {
+  if (x < 33.33) return '#ff5020';
+  if (x < 66.66) return '#ffb800';
+  return '#00c864';
+}
+
+// ── EDIT MODE ─────────────────────────────────────────────────────────────────
+function toggleEditMode() {
+  editMode = !editMode;
+  const btn = document.getElementById('editBtn');
+  const panel = document.getElementById('editPanel');
+  const zones = document.getElementById('sidebarZones');
+
+  if (editMode) {
+    btn.classList.add('active');
+    btn.textContent = 'Exit Edit';
+    panel.classList.add('visible');
+    zones.classList.add('hidden');
+    renderEditPanel();
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = 'Edit Tasks';
+    panel.classList.remove('visible');
+    zones.classList.remove('hidden');
+    updateAll();
+  }
+}
+
+function renderEditPanel() {
+  const list = document.getElementById('editList');
+  const countEl = document.getElementById('editCount');
+  countEl.textContent = TASKS.length + ' task' + (TASKS.length !== 1 ? 's' : '');
+  list.innerHTML = '';
+  TASKS.forEach(task => {
+    const row = document.createElement('div');
+    row.className = 'edit-row';
+    row.dataset.id = task.id;
+
+    const dot = document.createElement('div');
+    dot.className = 'zone-dot';
+    dot.style.background = zoneDotColor(task.x);
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'edit-task-name';
+    nameEl.textContent = task.name;
+    nameEl.title = task.name;
+    nameEl.addEventListener('dblclick', () => startRename(row, task, nameEl));
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'edit-del';
+    delBtn.innerHTML = '&times;';
+    delBtn.title = 'Delete task';
+    delBtn.addEventListener('click', () => deleteTask(task.id));
+
+    row.appendChild(dot);
+    row.appendChild(nameEl);
+    row.appendChild(delBtn);
+    list.appendChild(row);
+  });
+}
+
+function startRename(row, task, nameEl) {
+  const input = document.createElement('input');
+  input.className = 'edit-rename-input';
+  input.type = 'text';
+  input.value = task.name;
+
+  const dot = row.querySelector('.zone-dot');
+  const delBtn = row.querySelector('.edit-del');
+
+  nameEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  const commit = () => {
+    const newName = input.value.trim();
+    if (newName && newName !== task.name) {
+      task.name = newName;
+      // update card in DOM
+      const card = document.querySelector('.card[data-id="' + task.id + '"]');
+      if (card) card.textContent = newName;
+      saveTasks();
+    }
+    const nameEl2 = document.createElement('div');
+    nameEl2.className = 'edit-task-name';
+    nameEl2.textContent = task.name;
+    nameEl2.title = task.name;
+    nameEl2.addEventListener('dblclick', () => startRename(row, task, nameEl2));
+    input.replaceWith(nameEl2);
+  };
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    if (e.key === 'Escape') { input.value = task.name; commit(); }
+  });
+}
+
+function deleteTask(id) {
+  const idx = TASKS.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  TASKS.splice(idx, 1);
+  saveTasks();
+  // remove card from DOM
+  const card = document.querySelector('.card[data-id="' + id + '"]');
+  if (card) card.remove();
+  renderEditPanel();
+  updateAll();
+}
+
+function addNewTask() {
+  const input = document.getElementById('newTaskInput');
+  const catSel = document.getElementById('newTaskCat');
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+
+  const task = {
+    id: nextId++,
+    name: name,
+    x: 50,
+    y: 50,
+    cat: catSel.value
+  };
+  TASKS.push(task);
+  saveTasks();
+
+  // add card to DOM
+  const matrix = document.getElementById('matrix');
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.id = task.id;
+  el.textContent = task.name;
+  el.style.left = '0px';
+  el.style.top  = '0px';
+  el.addEventListener('mousedown', onCardDown);
+  matrix.appendChild(el);
+  requestAnimationFrame(() => {
+    positionCard(el, task);
+    const zone = getZone(task.x);
+    el.className = 'card zone-' + zone;
+  });
+
+  input.value = '';
+  renderEditPanel();
+  updateAll();
+}
+
+function resetToDefaults() {
+  if (!confirm('Reset all tasks to defaults? Your current positions and custom tasks will be lost.')) return;
+  TASKS = DEFAULT_TASKS.map(t => Object.assign({}, t));
+  nextId = Math.max(...TASKS.map(t => t.id)) + 1;
+  saveTasks();
+
+  // rebuild all cards in DOM
+  document.querySelectorAll('.card').forEach(c => c.remove());
+  const matrix = document.getElementById('matrix');
+  TASKS.forEach(task => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.id = task.id;
+    el.textContent = task.name;
+    el.style.left = '0px';
+    el.style.top  = '0px';
+    el.addEventListener('mousedown', onCardDown);
+    matrix.appendChild(el);
+  });
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.card').forEach(el => {
+        const task = TASKS.find(t => t.id === +el.dataset.id);
+        positionCard(el, task);
+      });
+      updateAll();
+    });
+  });
+  renderEditPanel();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  const matrix = document.getElementById('matrix');
+  TASKS.forEach(task => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.id = task.id;
+    el.textContent = task.name;
+    el.style.left = '0px';
+    el.style.top  = '0px';
+    el.addEventListener('mousedown', onCardDown);
+    matrix.appendChild(el);
+  });
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.card').forEach(el => {
+        const task = TASKS.find(t => t.id === +el.dataset.id);
+        positionCard(el, task);
+      });
+      updateFrontier();
+      updateAll();
+    });
+  });
+
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseup', onMouseUp);
+
+  document.querySelectorAll('.yr-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.yr-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      currentYear = +btn.dataset.yr;
+      updateFrontier();
+      updateAll();
+    });
+  });
+}
+
+function getMatrix() { return document.getElementById('matrix'); }
+
+function positionCard(el, task) {
+  const m  = getMatrix();
+  const mw = m.clientWidth;
+  const mh = m.clientHeight;
+  const r  = el.getBoundingClientRect();
+  const cw = r.width  || 120;
+  const ch = r.height || 30;
+  const left = Math.max(0, Math.min(mw - cw, task.x / 100 * mw - cw / 2));
+  const top  = Math.max(0, Math.min(mh - ch, (1 - task.y / 100) * mh - ch / 2));
+  el.style.left = left + 'px';
+  el.style.top  = top  + 'px';
+}
+
+function cardX(el) {
+  const m  = getMatrix();
+  const cw = el.getBoundingClientRect().width || 120;
+  return ((parseFloat(el.style.left) + cw / 2) / m.clientWidth) * 100;
+}
+
+function cardY(el) {
+  const m  = getMatrix();
+  const ch = el.getBoundingClientRect().height || 30;
+  return (1 - (parseFloat(el.style.top) + ch / 2) / m.clientHeight) * 100;
+}
+
+function getZone(x) {
+  if (x < 33.33) return 'ai';
+  if (x < 66.66) return 'aug';
+  return 'hum';
+}
+
+// ── DRAG ──────────────────────────────────────────────────────────────────────
+function onCardDown(e) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  const el   = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.classList.add('dragging');
+  dragging = { el, offX: e.clientX - rect.left, offY: e.clientY - rect.top };
+}
+
+function onMouseMove(e) {
+  if (!dragging) return;
+  const { el, offX, offY } = dragging;
+  const mr = getMatrix().getBoundingClientRect();
+  const mw = getMatrix().clientWidth;
+  const mh = getMatrix().clientHeight;
+  const r  = el.getBoundingClientRect();
+  const cw = r.width  || 120;
+  const ch = r.height || 30;
+  const left = Math.max(0, Math.min(mw - cw, e.clientX - mr.left - offX));
+  const top  = Math.max(0, Math.min(mh - ch, e.clientY - mr.top  - offY));
+  el.style.left = left + 'px';
+  el.style.top  = top  + 'px';
+  const zone = getZone(cardX(el));
+  el.className = 'card dragging zone-' + zone;
+}
+
+function onMouseUp() {
+  if (!dragging) return;
+  const { el } = dragging;
+  el.classList.remove('dragging');
+  const task = TASKS.find(t => t.id === +el.dataset.id);
+  if (task) {
+    task.x = cardX(el);
+    task.y = cardY(el);
+    saveTasks();
+    // update dot color in edit panel if open
+    if (editMode) {
+      const row = document.querySelector('.edit-row[data-id="' + task.id + '"]');
+      if (row) {
+        const dot = row.querySelector('.zone-dot');
+        if (dot) dot.style.background = zoneDotColor(task.x);
+      }
+    }
+  }
+  dragging = null;
+  updateAll();
+}
+
+// ── FRONTIER ──────────────────────────────────────────────────────────────────
+function updateFrontier() {
+  const pct = FRONTIER[currentYear];
+  document.getElementById('frontier').style.left = pct + '%';
+  document.getElementById('frontierTag').textContent = 'AI FRONTIER ' + currentYear;
+}
+
+// ── UPDATE ALL ────────────────────────────────────────────────────────────────
+function updateAll() {
+  const frontierPct = FRONTIER[currentYear];
+  const zones = { ai:[], aug:[], hum:[] };
+
+  document.querySelectorAll('.card:not(.dragging)').forEach(el => {
+    const x    = cardX(el);
+    const zone = getZone(x);
+    el.className = 'card zone-' + zone;
+    if (zone !== 'ai' && x < frontierPct) el.classList.add('at-risk');
+    const task = TASKS.find(t => t.id === +el.dataset.id);
+    if (task) zones[zone].push({ name: task.name, y: task.y });
+  });
+
+  ['ai','aug','hum'].forEach(z => zones[z].sort((a,b) => b.y - a.y));
+
+  document.getElementById('cHum').textContent = zones.hum.length;
+  document.getElementById('cAug').textContent = zones.aug.length;
+  document.getElementById('cAi').textContent  = zones.ai.length;
+
+  const render = (listId, arr) => {
+    const ul = document.getElementById(listId);
+    ul.innerHTML = arr.map(t =>
+      `<li class="zti" onmouseenter="hlCard('${t.name.replace(/'/g,"\\'")}',true)" onmouseleave="hlCard('${t.name.replace(/'/g,"\\'")}',false)">${t.name}</li>`
+    ).join('');
+  };
+  render('lHum', zones.hum);
+  render('lAug', zones.aug);
+  render('lAi',  zones.ai);
+
+  const atRisk = document.querySelectorAll('.card.at-risk').length;
+  const fi = document.getElementById('frInsight');
+  if (atRisk > 0) {
+    fi.style.display = 'block';
+    fi.textContent = atRisk + ' task' + (atRisk>1?'s':'') +
+      ' in your human zones may cross the AI frontier by ' + currentYear +
+      '. Consider restructuring or upskilling these now.';
+  } else {
+    fi.style.display = 'none';
+  }
+
+  const total    = TASKS.length;
+  const aiCount  = zones.ai.length;
+  const pct      = total > 0 ? Math.round(aiCount / total * 100) : 0;
+  const hrsFreed = Math.round(aiCount * 1.2);
+  document.getElementById('insight').innerHTML =
+    '<strong>' + pct + '%</strong> of your work is automatable &mdash; freeing <em>~' + hrsFreed + ' hrs/week</em> for what only you can do';
+
+  const shortSummary =
+    currentYear + ' | Moat: ' + zones.hum.slice(0,3).map(t=>t.name).join(', ') +
+    '... | Automate: ' + zones.ai.slice(0,3).map(t=>t.name).join(', ') + '...';
+  document.getElementById('promptTxt').textContent = shortSummary;
+}
+
+function hlCard(name, on) {
+  document.querySelectorAll('.card').forEach(el => {
+    if (el.textContent.trim() === name) {
+      if (on) el.classList.add('hl');
+      else    el.classList.remove('hl');
+    }
+  });
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function buildText() {
+  const fp = FRONTIER[currentYear];
+  const zones = { ai:[], aug:[], hum:[] };
+  document.querySelectorAll('.card').forEach(el => {
+    const x = cardX(el);
+    const z = getZone(x);
+    const t = TASKS.find(t => t.id === +el.dataset.id);
+    if (t) zones[z].push({ name:t.name, cat:t.cat, y:t.y });
+  });
+  ['ai','aug','hum'].forEach(z => zones[z].sort((a,b)=>b.y-a.y));
+
+  const atRisk   = document.querySelectorAll('.card.at-risk').length;
+  const pct      = TASKS.length > 0 ? Math.round(zones.ai.length / TASKS.length * 100) : 0;
+  const hrsFreed = Math.round(zones.ai.length * 1.2);
+  const nextYr   = currentYear < 2028 ? currentYear + 1 : 2028;
+  const today    = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const line     = '\u2500'.repeat(54);
+
+  return [
+    'WHAT ONLY I CAN DO',
+    'Annual Human vs Robot Audit \u2013 ' + currentYear,
+    'Head of Finance, EquityBee',
+    'Generated: ' + today,
+    line,
+    '',
+    'HUMAN MOAT (' + zones.hum.length + ' tasks \u2013 protect and invest in these)',
+    ...zones.hum.map(t => '  \u2022 ' + t.name + '  [' + t.cat + ']'),
+    '',
+    'AI-AUGMENTED (' + zones.aug.length + ' tasks \u2013 human leads, AI assists)',
+    ...zones.aug.map(t => '  \u2022 ' + t.name + '  [' + t.cat + ']'),
+    '',
+    'AUTOMATE NOW (' + zones.ai.length + ' tasks \u2013 delegate to AI immediately)',
+    ...zones.ai.map(t => '  \u2022 ' + t.name + '  [' + t.cat + ']'),
+    '',
+    line,
+    'SUMMARY',
+    '  ' + pct + '% of your work is automatable',
+    '  ~' + hrsFreed + ' hrs/week freed for what matters most',
+    atRisk > 0
+      ? '  ' + atRisk + ' tasks at risk of crossing the AI frontier by ' + nextYr
+      : '  No tasks currently at risk of crossing the AI frontier',
+    '',
+    'KEY QUESTION FOR ' + nextYr + ':',
+    '  How will you use the ' + hrsFreed + ' hrs/week freed from automation',
+    '  to go deeper on your ' + zones.hum.length + '-task Human Moat?',
+    '',
+    line,
+    'AI FRONTIER ' + currentYear + ': ' + fp + '% of the human-AI spectrum',
+    'AI FRONTIER 2027: ' + FRONTIER[2027] + '%',
+    'AI FRONTIER 2028: ' + FRONTIER[2028] + '%',
+  ].join('\n');
+}
+
+function copyAudit() {
+  navigator.clipboard.writeText(buildText()).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+
+function exportAudit() {
+  const blob = new Blob([buildText()], { type:'text/plain' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'human-robot-audit-' + currentYear + '.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+window.addEventListener('load', init);
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.card').forEach(el => {
+    const task = TASKS.find(t => t.id === +el.dataset.id);
+    if (task) positionCard(el, task);
+  });
+  updateFrontier();
+  updateAll();
+});
+</script>
+</body>
+</html>

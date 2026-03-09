@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Map to Action – Action Plan Playground</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#08081a;color:#e4e4f0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#0c0c22;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.hdr-left h1{font-size:15px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.hdr-left p{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-top:2px}
+.zone-filter{display:flex;background:rgba(255,255,255,.05);border-radius:8px;padding:3px;gap:2px}
+.zf-btn{padding:5px 11px;border:none;background:transparent;color:rgba(255,255,255,.38);border-radius:6px;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.04em;transition:all .15s;white-space:nowrap}
+.zf-btn:hover{color:rgba(255,255,255,.75)}
+.zf-btn.on-all{background:rgba(255,255,255,.12);color:#fff}
+.zf-btn.on-ai{background:rgba(255,80,30,.25);color:#ff8060}
+.zf-btn.on-aug{background:rgba(255,180,0,.2);color:#ffcc44}
+.zf-btn.on-hum{background:rgba(0,190,90,.2);color:#44eea0}
+.main{display:flex;flex:1;overflow:hidden}
+
+/* ── TASK LIST PANEL (left 220px) ── */
+.task-panel{width:220px;flex-shrink:0;border-right:1px solid rgba(255,255,255,.055);display:flex;flex-direction:column;background:rgba(0,0,0,.08);overflow:hidden}
+.task-panel-hdr{padding:10px 11px 8px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.055)}
+.task-panel-title{font-size:8px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.task-count-badge{display:inline-block;background:rgba(255,255,255,.08);color:rgba(255,255,255,.4);font-size:8.5px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:6px}
+.task-list{flex:1;overflow-y:auto;padding:6px}
+.task-list::-webkit-scrollbar{width:3px}.task-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.task-item{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:6px;cursor:pointer;transition:background .12s;margin-bottom:2px}
+.task-item:hover{background:rgba(255,255,255,.05)}
+.task-item.selected{background:rgba(26,107,255,.15);outline:1px solid rgba(26,107,255,.3)}
+.task-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.task-name{flex:1;font-size:10px;color:rgba(255,255,255,.6);line-height:1.3;word-break:break-word}
+.task-item.selected .task-name{color:#fff}
+.cat-badge{font-size:7.5px;font-weight:700;padding:1px 5px;border-radius:3px;white-space:nowrap;flex-shrink:0}
+.cat-badge-ai{background:rgba(255,80,30,.18);color:rgba(255,140,100,.8)}
+.cat-badge-aug{background:rgba(255,175,0,.15);color:rgba(255,205,80,.8)}
+.cat-badge-hum{background:rgba(0,190,90,.13);color:rgba(60,220,130,.8)}
+
+/* ── FORM PANEL (center, flex 1) ── */
+.form-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.form-inner{flex:1;overflow-y:auto;padding:16px 18px}
+.form-inner::-webkit-scrollbar{width:4px}.form-inner::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:rgba(255,255,255,.2);text-align:center}
+.empty-state-arrow{font-size:28px;transform:rotate(180deg)}
+.empty-state-text{font-size:13px;font-weight:500;max-width:200px;line-height:1.5}
+.task-form-hdr{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.task-form-name{font-size:15px;font-weight:800;color:#fff;margin-bottom:6px}
+.zone-badge{display:inline-block;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:4px}
+.zone-badge-ai{background:rgba(255,80,30,.2);color:#ff8060;border:1px solid rgba(255,80,30,.3)}
+.zone-badge-aug{background:rgba(255,175,0,.18);color:#ffcc44;border:1px solid rgba(255,175,0,.3)}
+.zone-badge-hum{background:rgba(0,190,90,.15);color:#44eea0;border:1px solid rgba(0,190,90,.25)}
+.form-section-hdr{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:8px;margin-top:18px}
+.form-section-hdr:first-of-type{margin-top:4px}
+.form-label{font-size:10px;color:rgba(255,255,255,.5);margin-bottom:4px;display:block}
+.form-group{margin-bottom:12px}
+textarea.form-control{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#e4e4f0;font-size:11px;padding:8px;resize:none;outline:none;font-family:inherit;line-height:1.5}
+textarea.form-control:focus{border-color:rgba(26,107,255,.5)}
+select.form-control{background:#0c0c22;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#e4e4f0;font-size:11px;padding:6px 10px;cursor:pointer;outline:none;width:100%}
+select.form-control:focus{border-color:rgba(26,107,255,.5)}
+input.form-control{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#e4e4f0;font-size:11px;padding:6px 10px;outline:none;font-family:inherit}
+input.form-control:focus{border-color:rgba(26,107,255,.5)}
+.slider-wrap{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;accent-color:#1a6bff;height:4px;cursor:pointer}
+.slider-val{font-size:12px;font-weight:700;color:#fff;min-width:32px;text-align:right}
+.chip-group{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:4px 10px;border-radius:20px;font-size:9.5px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);transition:all .15s;user-select:none}
+.chip:hover{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.8)}
+.chip.active-ai{background:rgba(255,80,30,.2);border-color:rgba(255,80,30,.4);color:#ff8060}
+.chip.active-aug{background:rgba(255,175,0,.18);border-color:rgba(255,175,0,.35);color:#ffcc44}
+.chip.active-hum{background:rgba(0,190,90,.15);border-color:rgba(0,190,90,.3);color:#44eea0}
+.toggle-group{display:flex;gap:5px}
+.toggle-btn{padding:5px 14px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);transition:all .15s;user-select:none}
+.toggle-btn:hover{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.8)}
+.toggle-btn.active-hi{background:rgba(255,80,30,.2);border-color:rgba(255,80,30,.4);color:#ff8060}
+.toggle-btn.active-mid{background:rgba(255,175,0,.18);border-color:rgba(255,175,0,.35);color:#ffcc44}
+.toggle-btn.active-lo{background:rgba(0,190,90,.15);border-color:rgba(0,190,90,.3);color:#44eea0}
+.ai-rec-box{background:rgba(26,107,255,.06);border:1px solid rgba(26,107,255,.14);border-radius:7px;padding:10px 12px}
+.ai-rec-row{display:flex;gap:8px;margin-bottom:6px}
+.ai-rec-row:last-child{margin-bottom:0}
+.ai-rec-label{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,107,255,.55);width:72px;flex-shrink:0;padding-top:1px}
+.ai-rec-val{font-size:10px;color:rgba(255,255,255,.55);line-height:1.5}
+.ai-frees-list{list-style:none;display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.ai-frees-list li{font-size:9.5px;color:rgba(255,255,255,.4);padding-left:10px;position:relative}
+.ai-frees-list li::before{content:'\2022';position:absolute;left:0;color:rgba(255,80,30,.6)}
+
+/* ── BRIEF PANEL (right 340px) ── */
+.brief-panel{width:340px;flex-shrink:0;border-left:1px solid rgba(255,255,255,.055);display:flex;flex-direction:column;background:rgba(255,255,255,.015);overflow:hidden}
+.brief-panel-hdr{padding:10px 14px 8px;border-bottom:1px solid rgba(255,255,255,.055);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.brief-panel-title{font-size:8px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.brief-copy-btn{background:rgba(26,107,255,.12);color:rgba(100,160,255,.8);border:1px solid rgba(26,107,255,.2);border-radius:5px;padding:3px 9px;font-size:9px;font-weight:700;cursor:pointer;transition:all .15s}
+.brief-copy-btn:hover{background:rgba(26,107,255,.25)}
+.brief-content{flex:1;overflow-y:auto;padding:14px;font-family:'SF Mono',Monaco,'Courier New',monospace;font-size:9.5px;line-height:1.7;color:rgba(255,255,255,.5);white-space:pre-wrap;word-break:break-word}
+.brief-content::-webkit-scrollbar{width:3px}.brief-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.brief-empty{display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,.15);font-size:11px;font-style:italic;font-family:inherit}
+.brief-hdr-ai{color:#ff8060}
+.brief-hdr-aug{color:#ffcc44}
+.brief-hdr-hum{color:#44eea0}
+.brief-hdr-blue{color:#6ba3ff}
+
+/* ── BOTTOM BAR ── */
+.bot{flex-shrink:0;padding:8px 16px;border-top:1px solid rgba(255,255,255,.055);background:#0c0c22;display:flex;align-items:center;gap:10px}
+.prompt-wrap{flex:1;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border-radius:7px;padding:6px 10px;min-width:0;border:1px solid rgba(255,255,255,.055)}
+.prompt-label{font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.22);white-space:nowrap}
+.prompt-txt{flex:1;font-size:10px;color:rgba(255,255,255,.33);font-family:'SF Mono',Monaco,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.btn-copy-prompt{background:rgba(26,107,255,.14);color:rgba(100,160,255,.88);border:1px solid rgba(26,107,255,.22);border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;padding:6px 12px;transition:all .15s;white-space:nowrap}
+.btn-copy-prompt:hover{background:rgba(26,107,255,.28)}
+.layer-back{background:rgba(255,255,255,.06);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1);border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;padding:6px 12px;transition:all .15s;text-decoration:none;white-space:nowrap}
+.layer-back:hover{background:rgba(255,255,255,.12);color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <h1>LAYER 2: FROM MAP TO ACTION</h1>
+    <p>Action Plan Playground &mdash; Head of Finance, EquityBee</p>
+  </div>
+  <div class="zone-filter" id="zoneFilter">
+    <button class="zf-btn on-all" data-filter="all">ALL</button>
+    <button class="zf-btn" data-filter="ai">AUTOMATE NOW</button>
+    <button class="zf-btn" data-filter="aug">AI-AUGMENTED</button>
+    <button class="zf-btn" data-filter="hum">HUMAN MOAT</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT: Task List -->
+  <div class="task-panel">
+    <div class="task-panel-hdr">
+      <div class="task-panel-title">TASKS <span class="task-count-badge" id="taskCountBadge">34</span></div>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <!-- CENTER: Form -->
+  <div class="form-panel">
+    <div class="form-inner" id="formInner">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-arrow">&#8592;</div>
+        <div class="empty-state-text">Select a task from the list to build your action brief.</div>
+      </div>
+      <div id="formContent" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Live Brief -->
+  <div class="brief-panel">
+    <div class="brief-panel-hdr">
+      <div class="brief-panel-title">LIVE BRIEF</div>
+      <button class="brief-copy-btn" id="briefCopyBtn" onclick="copyBrief()">Copy</button>
+    </div>
+    <div class="brief-content" id="briefContent">
+      <div class="brief-empty">Select a task to generate brief</div>
+    </div>
+  </div>
+</div>
+
+<div class="bot">
+  <div class="prompt-wrap">
+    <div class="prompt-label">CLAUDE PROMPT</div>
+    <div class="prompt-txt" id="promptTxt">Select a task to generate a prompt</div>
+  </div>
+  <button class="btn-copy-prompt" id="copyPromptBtn" onclick="copyPrompt()">Copy Prompt</button>
+  <a class="layer-back" href="human-vs-robot-audit.html">&#8592; Layer 1</a>
+</div>
+
+<script>
+'use strict';
+
+// ── TASKS DATA ────────────────────────────────────────────────────────────────
+const TASKS = [
+  { id:  1, name:"Checkrun",               x:12, y:32, cat:"Finance Ops" },
+  { id:  2, name:"IL Revenue PTEP BO WP",  x:18, y:45, cat:"Reporting"   },
+  { id:  3, name:"NetSuite Period Lock",   x: 8, y:20, cat:"Systems"     },
+  { id:  4, name:"Money Movement Planning",x:22, y:60, cat:"Finance Ops" },
+  { id:  5, name:"Bank Payroll Approvals", x:14, y:72, cat:"Finance Ops" },
+  { id:  6, name:"Dennis Reports Sharing", x:25, y:83, cat:"Reporting"   },
+  { id:  7, name:"Carta Platform Admin",   x:10, y:91, cat:"Equity Ops"  },
+  { id:  8, name:"Cash Planning",          x:37, y:78, cat:"Finance Ops" },
+  { id:  9, name:"Treasury Report",        x:44, y:68, cat:"Reporting"   },
+  { id: 10, name:"Month-end Close",        x:36, y:88, cat:"Finance Ops" },
+  { id: 11, name:"Payroll Review IL",      x:50, y:58, cat:"Finance Ops" },
+  { id: 12, name:"Revenue Reconciliation", x:41, y:48, cat:"Finance Ops" },
+  { id: 13, name:"Transfer Pricing Calc",  x:55, y:37, cat:"Tax / Legal" },
+  { id: 14, name:"NSAR Regulatory",        x:58, y:65, cat:"Compliance"  },
+  { id: 15, name:"Annual Audit 2024",      x:48, y:82, cat:"Audit"       },
+  { id: 16, name:"Galdana Audit",          x:63, y:88, cat:"Audit"       },
+  { id: 17, name:"Planning Next Week",     x:60, y:27, cat:"Planning"    },
+  { id: 18, name:"1:1 with Shira",         x:38, y:37, cat:"People"      },
+  { id: 19, name:"Company All-Hands",      x:61, y:44, cat:"Leadership"  },
+  { id: 20, name:"Strategy Time",          x:88, y:95, cat:"Strategy"         },
+  { id: 21, name:"PSG Capital DD",         x:78, y:92, cat:"Inv. Relations"   },
+  { id: 22, name:"1:1 with Adi",           x:75, y:82, cat:"People"           },
+  { id: 23, name:"1:1 with Yaeli",         x:83, y:86, cat:"People"           },
+  { id: 24, name:"1:1 with Michal",        x:70, y:76, cat:"People"           },
+  { id: 25, name:"OKR Planning & Review",  x:85, y:88, cat:"Strategy"         },
+  { id: 26, name:"Tax Strategy \u2013 KPMG",    x:74, y:85, cat:"Tax / Legal"      },
+  { id: 27, name:"Convertible Loan Tax",   x:69, y:65, cat:"Tax / Legal"      },
+  { id: 28, name:"Performance Reviews",    x:84, y:71, cat:"People"           },
+  { id: 29, name:"Bar-Ilan Teaching",      x:92, y:74, cat:"Knowledge"        },
+  { id: 30, name:"Option Repricing",       x:73, y:70, cat:"Strategy"         },
+  { id: 31, name:"1:1 with Osher",         x:80, y:64, cat:"People"           },
+  { id: 32, name:"Beyond the Books",       x:94, y:59, cat:"Knowledge"        },
+  { id: 33, name:"Cross-func HR/Finance",  x:72, y:54, cat:"Leadership"       },
+  { id: 34, name:"SLS Financial Model",    x:81, y:93, cat:"Inv. Relations"   },
+];
+
+// ── CAT_AUTO LOOKUP ───────────────────────────────────────────────────────────
+const CAT_AUTO = {
+  "Finance Ops": {
+    tools: "Claude + NetSuite MCP + Excel Power Query",
+    type: "Scheduled / triggered",
+    approach: "Connect NetSuite data to Claude for automated processing, exception flagging, and formatted output",
+    steps: [
+      "Export structured data from NetSuite (API or scheduled report)",
+      "Set up Claude prompt to process and flag exceptions",
+      "Auto-generate formatted output (report/checklist)",
+      "Build approval step for any payment-related actions"
+    ],
+    risk: "Validate data accuracy; require human approval for payments above threshold"
+  },
+  "Reporting": {
+    tools: "Claude + NetSuite Reports + Google Sheets",
+    type: "Scheduled generation",
+    approach: "Auto-pull data from sources, Claude formats and narrates the report with key insights",
+    steps: [
+      "Define report structure and data sources",
+      "Schedule auto-export from source systems",
+      "Claude prompt to synthesize and narrate",
+      "Review before external distribution"
+    ],
+    risk: "Review AI-generated narratives before sending externally"
+  },
+  "Systems": {
+    tools: "NetSuite workflows + API",
+    type: "Event-triggered",
+    approach: "Trigger-based automation that fires on specific conditions with no manual intervention needed",
+    steps: [
+      "Map the trigger conditions and desired actions",
+      "Build NetSuite saved search or workflow",
+      "Set up email or Slack notifications",
+      "Test with a dry-run period"
+    ],
+    risk: "Test thoroughly in sandbox before activating in production"
+  },
+  "Equity Ops": {
+    tools: "Carta API + Claude",
+    type: "Scheduled + triggered",
+    approach: "Carta API for equity data; Claude for analysis and communication drafts",
+    steps: [
+      "Connect Carta API for data exports",
+      "Set up scheduled reconciliation checks",
+      "Claude drafts stakeholder communications",
+      "You review and approve before sending"
+    ],
+    risk: "Legal review of all equity communications; never auto-send"
+  },
+  "People": {
+    tools: "Claude for meeting prep and notes",
+    type: "Pre/post meeting augmentation",
+    approach: "AI prepares agenda and context brief before the meeting; you run the conversation entirely; AI drafts action items after",
+    steps: [
+      "Before: Claude pulls context from last notes and key priorities",
+      "You hold the meeting 100% human",
+      "After: voice-to-text notes into Claude for action items",
+      "Next session prep auto-populated from action items"
+    ],
+    risk: "The relationship itself is irreplaceable \u2013 AI only handles logistics"
+  },
+  "Strategy": {
+    tools: "Claude for research and synthesis",
+    type: "Research augmentation",
+    approach: "AI synthesizes market data, competitive intel, and internal metrics. You own all decisions and narratives.",
+    steps: [
+      "Define strategic questions before each session",
+      "Claude researches and synthesizes input",
+      "You add judgment, context, and direction",
+      "AI formats final output (memo, deck, OKRs)"
+    ],
+    risk: "Own the narrative and direction entirely \u2013 never let AI make strategic calls"
+  },
+  "Tax / Legal": {
+    tools: "Claude for document review + KPMG partnership",
+    type: "Analysis augmentation",
+    approach: "AI reviews documents, flags issues, and summarizes positions. You decide strategy with KPMG.",
+    steps: [
+      "Feed tax/legal documents to Claude for initial review",
+      "Claude flags key risks, deadlines, open questions",
+      "You review summary and direct KPMG",
+      "Final decisions always yours"
+    ],
+    risk: "Always verify AI output with external counsel before acting"
+  },
+  "Compliance": {
+    tools: "Claude + NetSuite monitoring",
+    type: "Automated monitoring + alerts",
+    approach: "Automated monitoring flags compliance issues; you review and sign off",
+    steps: [
+      "Define compliance checkpoints and thresholds",
+      "Set up automated monitoring queries",
+      "Claude summarizes exceptions into a digest",
+      "You review and sign off on clean periods"
+    ],
+    risk: "All compliance filings require human authorization"
+  },
+  "Audit": {
+    tools: "Claude for data analysis",
+    type: "Analysis augmentation",
+    approach: "AI analyzes large datasets for anomalies and patterns; you interpret, investigate, and present",
+    steps: [
+      "Export trial balance / transaction data",
+      "Claude runs anomaly detection and summarization",
+      "You investigate flagged items",
+      "Human-written narrative for auditors"
+    ],
+    risk: "Auditor relationships and professional judgment stay human"
+  },
+  "Planning": {
+    tools: "Claude for weekly planning",
+    type: "AI-assisted planning",
+    approach: "AI drafts weekly plan based on calendar, open items, and priorities; you refine and commit",
+    steps: [
+      "Claude scans calendar and open items for priorities",
+      "Draft weekly plan with Eisenhower Matrix",
+      "You adjust and commit to the plan",
+      "End-of-week review against plan"
+    ],
+    risk: "Context and priority judgment is yours \u2013 AI provides the structure"
+  },
+  "Leadership": {
+    tools: "Claude for meeting prep",
+    type: "Pre-meeting AI + human execution",
+    approach: "AI prepares briefing and talking points; you lead all conversations and culture",
+    steps: [
+      "Claude generates meeting brief from agenda and context",
+      "You adapt and personalize before the meeting",
+      "You run the meeting entirely human",
+      "AI captures key decisions post-meeting"
+    ],
+    risk: "Culture and trust are built in-person \u2013 never delegate this"
+  },
+  "Knowledge": {
+    tools: "Claude as learning assistant",
+    type: "Learning augmentation",
+    approach: "AI curates relevant content, summarizes frameworks, and tests understanding; you synthesize and teach",
+    steps: [
+      "Weekly learning brief: Claude curates 3 key insights from your field",
+      "AI generates questions to test your understanding",
+      "You write your synthesis in your own words",
+      "Teach one concept externally (class, team, newsletter)"
+    ],
+    risk: "The synthesis and teaching ability is uniquely yours \u2013 AI only accelerates input"
+  },
+  "Inv. Relations": {
+    tools: "Claude for data preparation and narrative building",
+    type: "Analysis + presentation prep",
+    approach: "AI builds the data narrative and prepares materials; you tell the story and manage the relationship",
+    steps: [
+      "Claude pulls and formats financial metrics",
+      "AI drafts the narrative and highlights",
+      "You personalize and add strategic context",
+      "All investor communication stays 100% human"
+    ],
+    risk: "Investor trust is a long-term relationship \u2013 never automate the human touch"
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+let selectedTask = null;
+let formState = {};
+
+// ── ZONE HELPERS ──────────────────────────────────────────────────────────────
+function getZone(x) {
+  if (x < 33.33) return 'ai';
+  if (x < 66.66) return 'aug';
+  return 'hum';
+}
+
+function zoneDotColor(x) {
+  if (x < 33.33) return '#ff5020';
+  if (x < 66.66) return '#ffb800';
+  return '#00c864';
+}
+
+function zoneLabel(zone) {
+  if (zone === 'ai')  return 'Automate Now';
+  if (zone === 'aug') return 'AI-Augmented';
+  return 'Human Moat';
+}
+
+function filteredTasks() {
+  if (currentFilter === 'all') return TASKS;
+  return TASKS.filter(t => getZone(t.x) === currentFilter);
+}
+
+// ── TASK LIST RENDER ──────────────────────────────────────────────────────────
+function renderTaskList() {
+  const list = document.getElementById('taskList');
+  const badge = document.getElementById('taskCountBadge');
+  const tasks = filteredTasks();
+  badge.textContent = tasks.length;
+
+  list.innerHTML = '';
+  tasks.forEach(task => {
+    const zone = getZone(task.x);
+    const item = document.createElement('div');
+    item.className = 'task-item' + (selectedTask && selectedTask.id === task.id ? ' selected' : '');
+    item.dataset.id = task.id;
+
+    const dot = document.createElement('div');
+    dot.className = 'task-dot';
+    dot.style.background = zoneDotColor(task.x);
+
+    const name = document.createElement('div');
+    name.className = 'task-name';
+    name.textContent = task.name;
+
+    const badge = document.createElement('div');
+    badge.className = 'cat-badge cat-badge-' + zone;
+    // Shorten cat for display
+    const catShort = task.cat.length > 8 ? task.cat.split(' ')[0] : task.cat;
+    badge.textContent = catShort;
+
+    item.appendChild(dot);
+    item.appendChild(name);
+    item.appendChild(badge);
+    item.addEventListener('click', () => selectTask(task));
+    list.appendChild(item);
+  });
+}
+
+// ── SELECT TASK ───────────────────────────────────────────────────────────────
+function selectTask(task) {
+  selectedTask = task;
+  formState = {};
+  renderTaskList();
+  renderForm();
+}
+
+// ── FORM RENDER ───────────────────────────────────────────────────────────────
+function renderForm() {
+  const emptyState = document.getElementById('emptyState');
+  const formContent = document.getElementById('formContent');
+
+  if (!selectedTask) {
+    emptyState.style.display = 'flex';
+    formContent.style.display = 'none';
+    document.getElementById('briefContent').innerHTML = '<div class="brief-empty">Select a task to generate brief</div>';
+    document.getElementById('promptTxt').textContent = 'Select a task to generate a prompt';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  formContent.style.display = 'block';
+
+  const zone = getZone(selectedTask.x);
+  const auto = CAT_AUTO[selectedTask.cat] || CAT_AUTO['Finance Ops'];
+
+  let html = '';
+  // Header
+  html += '<div class="task-form-hdr">';
+  html += '<div class="task-form-name">' + esc(selectedTask.name) + '</div>';
+  html += '<span class="zone-badge zone-badge-' + zone + '">' + zoneLabel(zone) + '</span>';
+  html += ' <span style="font-size:9px;color:rgba(255,255,255,.3);margin-left:6px">' + esc(selectedTask.cat) + '</span>';
+  html += '</div>';
+
+  if (zone === 'ai') {
+    html += renderFormAI(auto);
+  } else if (zone === 'hum') {
+    html += renderFormHum(auto);
+  } else {
+    html += renderFormAug(auto);
+  }
+
+  formContent.innerHTML = html;
+  attachFormListeners(zone, auto);
+  updateBrief();
+  updatePrompt();
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── AUTOMATE NOW FORM ─────────────────────────────────────────────────────────
+function renderFormAI(auto) {
+  let h = '';
+  h += '<div class="form-section-hdr">CURRENT STATE</div>';
+
+  h += '<div class="form-group"><label class="form-label">Current process</label>';
+  h += '<textarea class="form-control" id="f_process" rows="3" placeholder="How do you currently do this step by step..."></textarea></div>';
+
+  h += '<div class="form-group"><label class="form-label">Time spent per week</label>';
+  h += '<select class="form-control" id="f_time">';
+  ['&lt; 1 hr','1\u20132 hrs','2\u20134 hrs','4\u20138 hrs','&gt; 8 hrs'].forEach(o => { h += '<option>' + o + '</option>'; });
+  h += '</select></div>';
+
+  h += '<div class="form-group"><label class="form-label">Tools today</label>';
+  h += '<div class="chip-group" id="f_tools">';
+  ['Excel','NetSuite','Email','Carta','Manual','Other'].forEach(tool => {
+    h += '<div class="chip" data-chip="' + tool + '" data-group="tools">' + tool + '</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="form-section-hdr">TARGET STATE</div>';
+
+  h += '<div class="form-group"><label class="form-label">Desired outcome</label>';
+  h += '<select class="form-control" id="f_outcome">';
+  ['Save time','Reduce errors','Better insights','Increase frequency'].forEach(o => { h += '<option>' + o + '</option>'; });
+  h += '</select></div>';
+
+  h += '<div class="form-group"><label class="form-label">Priority</label>';
+  h += '<div class="toggle-group">';
+  h += '<div class="toggle-btn" data-toggle="priority" data-val="High">High</div>';
+  h += '<div class="toggle-btn" data-toggle="priority" data-val="Medium">Medium</div>';
+  h += '<div class="toggle-btn" data-toggle="priority" data-val="Low">Low</div>';
+  h += '</div></div>';
+
+  h += '<div class="form-group"><label class="form-label">Target timeline</label>';
+  h += '<select class="form-control" id="f_timeline">';
+  ['This week','This month','This quarter','This year'].forEach(o => { h += '<option>' + o + '</option>'; });
+  h += '</select></div>';
+
+  h += '<div class="form-section-hdr">AI RECOMMENDATION</div>';
+  h += '<div class="ai-rec-box">';
+  h += '<div class="ai-rec-row"><div class="ai-rec-label">Tool</div><div class="ai-rec-val">' + esc(auto.tools) + '</div></div>';
+  h += '<div class="ai-rec-row"><div class="ai-rec-label">Type</div><div class="ai-rec-val">' + esc(auto.type) + '</div></div>';
+  h += '<div class="ai-rec-row"><div class="ai-rec-label">Key risk</div><div class="ai-rec-val">' + esc(auto.risk) + '</div></div>';
+  h += '</div>';
+
+  return h;
+}
+
+// ── HUMAN MOAT FORM ───────────────────────────────────────────────────────────
+function renderFormHum(auto) {
+  let h = '';
+  h += '<div class="form-section-hdr">WHY IRREPLACEABLE</div>';
+
+  h += '<div class="form-group"><label class="form-label">What makes this uniquely you</label>';
+  h += '<textarea class="form-control" id="f_unique" rows="3" placeholder="Describe the judgment, relationships, or expertise only you bring..."></textarea></div>';
+
+  h += '<div class="form-group"><label class="form-label">Current mastery (1\u201310)</label>';
+  h += '<div class="slider-wrap"><input type="range" id="f_mastery" min="1" max="10" value="6"><div class="slider-val" id="f_mastery_val">6</div></div></div>';
+
+  h += '<div class="form-group"><label class="form-label">Vision for 10/10</label>';
+  h += '<textarea class="form-control" id="f_vision" rows="2" placeholder="What does excellence look like..."></textarea></div>';
+
+  h += '<div class="form-section-hdr">INVESTMENT PLAN</div>';
+
+  h += '<div class="form-group"><label class="form-label">Weekly time to protect</label>';
+  h += '<div class="slider-wrap"><input type="range" id="f_weekhrs" min="2" max="20" step="1" value="5"><div class="slider-val" id="f_weekhrs_val">5 hrs/week</div></div></div>';
+
+  h += '<div class="form-group"><label class="form-label">Key skill to develop</label>';
+  h += '<input class="form-control" type="text" id="f_skill" placeholder="e.g., Advanced financial modeling"></div>';
+
+  h += '<div class="form-group"><label class="form-label">Key relationship to deepen</label>';
+  h += '<input class="form-control" type="text" id="f_rel" placeholder="e.g., PSG Capital lead partner"></div>';
+
+  h += '<div class="form-section-hdr">AI FREES TIME FOR THIS</div>';
+  h += '<div class="ai-rec-box">';
+  h += '<div style="font-size:9px;color:rgba(255,255,255,.35);margin-bottom:6px">Automating these tasks frees capacity:</div>';
+  h += '<ul class="ai-frees-list">';
+  const autoNowTasks = TASKS.filter(t => t.x < 33.33);
+  autoNowTasks.forEach(t => {
+    h += '<li>' + esc(t.name) + '</li>';
+  });
+  h += '</ul></div>';
+
+  return h;
+}
+
+// ── AI-AUGMENTED FORM ─────────────────────────────────────────────────────────
+function renderFormAug(auto) {
+  let h = '';
+  h += '<div class="form-section-hdr">TASK BREAKDOWN</div>';
+
+  h += '<div class="form-group"><label class="form-label">Your role in this</label>';
+  h += '<textarea class="form-control" id="f_role" rows="2" placeholder="What part of this only you can do..."></textarea></div>';
+
+  h += '<div class="form-group"><label class="form-label">AI should handle</label>';
+  h += '<div class="chip-group" id="f_aihandle">';
+  ['Data gathering','First draft','Scheduling','Exception flagging','Formatting','Summarization'].forEach(item => {
+    h += '<div class="chip" data-chip="' + item + '" data-group="aihandle">' + item + '</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="form-section-hdr">TIME OPTIMIZATION</div>';
+
+  h += '<div class="form-group"><label class="form-label">Current time/week</label>';
+  h += '<select class="form-control" id="f_cur_time">';
+  ['&lt; 1 hr','1\u20132 hrs','2\u20134 hrs','4\u20138 hrs','&gt; 8 hrs'].forEach(o => { h += '<option>' + o + '</option>'; });
+  h += '</select></div>';
+
+  h += '<div class="form-group"><label class="form-label">Target time with AI</label>';
+  h += '<select class="form-control" id="f_tgt_time">';
+  ['&lt; 1 hr','1\u20132 hrs','2\u20134 hrs','4\u20138 hrs','&gt; 8 hrs'].forEach(o => { h += '<option>' + o + '</option>'; });
+  h += '</select></div>';
+
+  h += '<div class="form-section-hdr">AUGMENTATION APPROACH</div>';
+  h += '<div class="ai-rec-box">';
+  h += '<div class="ai-rec-row"><div class="ai-rec-label">Method</div><div class="ai-rec-val">' + esc(auto.approach) + '</div></div>';
+  h += '<div style="margin-top:8px;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,107,255,.55);margin-bottom:4px">Steps</div>';
+  auto.steps.forEach((s, i) => {
+    h += '<div style="font-size:9.5px;color:rgba(255,255,255,.45);margin-bottom:3px">' + (i+1) + '. ' + esc(s) + '</div>';
+  });
+  h += '</div>';
+
+  return h;
+}
+
+// ── FORM LISTENERS ────────────────────────────────────────────────────────────
+function attachFormListeners(zone, auto) {
+  // chips
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const group = chip.dataset.group;
+      chip.classList.toggle('active-' + zone);
+      updateBrief();
+      updatePrompt();
+    });
+  });
+
+  // toggles (priority)
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.toggle;
+      document.querySelectorAll('.toggle-btn[data-toggle="' + group + '"]').forEach(b => {
+        b.classList.remove('active-hi','active-mid','active-lo');
+      });
+      const val = btn.dataset.val;
+      if (val === 'High') btn.classList.add('active-hi');
+      else if (val === 'Medium') btn.classList.add('active-mid');
+      else btn.classList.add('active-lo');
+      updateBrief();
+      updatePrompt();
+    });
+  });
+
+  // sliders
+  const mastery = document.getElementById('f_mastery');
+  if (mastery) {
+    mastery.addEventListener('input', () => {
+      document.getElementById('f_mastery_val').textContent = mastery.value;
+      updateBrief(); updatePrompt();
+    });
+  }
+  const weekhrs = document.getElementById('f_weekhrs');
+  if (weekhrs) {
+    weekhrs.addEventListener('input', () => {
+      document.getElementById('f_weekhrs_val').textContent = weekhrs.value + ' hrs/week';
+      updateBrief(); updatePrompt();
+    });
+  }
+
+  // all inputs/selects/textareas
+  document.querySelectorAll('#formContent input, #formContent select, #formContent textarea').forEach(el => {
+    el.addEventListener('input', () => { updateBrief(); updatePrompt(); });
+    el.addEventListener('change', () => { updateBrief(); updatePrompt(); });
+  });
+}
+
+// ── READ FORM VALUES ──────────────────────────────────────────────────────────
+function getChips(groupId) {
+  const selected = [];
+  document.querySelectorAll('.chip[data-group="' + groupId + '"]').forEach(c => {
+    if (c.className.includes('active-')) selected.push(c.dataset.chip);
+  });
+  return selected;
+}
+
+function getToggle(group) {
+  const active = document.querySelector('.toggle-btn[data-toggle="' + group + '"].active-hi, .toggle-btn[data-toggle="' + group + '"].active-mid, .toggle-btn[data-toggle="' + group + '"].active-lo');
+  return active ? active.dataset.val : '\u2013';
+}
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '\u2013';
+}
+
+function getTextArea(id) {
+  const el = document.getElementById(id);
+  if (!el || !el.value.trim()) return '\u2013';
+  return el.value.trim();
+}
+
+// ── UPDATE BRIEF ──────────────────────────────────────────────────────────────
+function updateBrief() {
+  if (!selectedTask) return;
+  const zone = getZone(selectedTask.x);
+  const auto = CAT_AUTO[selectedTask.cat] || CAT_AUTO['Finance Ops'];
+  const briefEl = document.getElementById('briefContent');
+
+  let brief = '';
+
+  if (zone === 'ai') {
+    const process = getTextArea('f_process');
+    const time = getVal('f_time').replace(/</g,'<').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+    const tools = getChips('tools');
+    const outcome = getVal('f_outcome');
+    const priority = getToggle('priority');
+    const timeline = getVal('f_timeline');
+    const toolsStr = tools.length > 0 ? tools.join(', ') : '\u2013';
+
+    // time savings estimate
+    const timeSavings = { '< 1 hr':'~0.5 hrs/week', '1\u20132 hrs':'1\u20132 hrs/week', '2\u20134 hrs':'2\u20133 hrs/week', '4\u20138 hrs':'3\u20136 hrs/week', '> 8 hrs':'6+ hrs/week' };
+    const rawTime = getVal('f_time');
+    const saved = timeSavings[rawTime] || '1\u20132 hrs/week';
+
+    const hdr = 'AUTOMATION BRIEF';
+    const sep = '\u2550'.repeat(hdr.length);
+    const div = '\u2500'.repeat(40);
+
+    brief = colorize(hdr, 'blue') + '\n' + colorize(sep, 'blue') + '\n';
+    brief += 'TASK: ' + selectedTask.name + '\n';
+    brief += 'CATEGORY: ' + selectedTask.cat + '  |  ZONE: Automate Now\n';
+    brief += colorize(div, 'dim') + '\n';
+    brief += colorize('CURRENT STATE', 'section-ai') + '\n';
+    brief += 'Process: ' + process + '\n';
+    brief += 'Time invested: ' + rawTime + '\n';
+    brief += 'Tools today: ' + toolsStr + '\n';
+    brief += 'Target outcome: ' + outcome + '\n\n';
+    brief += colorize('AI RECOMMENDATION', 'section-ai') + '\n';
+    brief += 'Tool: ' + auto.tools + '\n';
+    brief += 'Type: ' + auto.type + '\n';
+    brief += 'Approach: ' + auto.approach + '\n\n';
+    brief += colorize('IMPLEMENTATION STEPS', 'section-ai') + '\n';
+    auto.steps.forEach((s, i) => { brief += (i+1) + '. ' + s + '\n'; });
+    brief += '\n';
+    brief += colorize('EXPECTED IMPACT', 'section-ai') + '\n';
+    brief += 'Priority: ' + priority + '\n';
+    brief += 'Timeline: ' + timeline + '\n';
+    brief += 'Est. time saved: ' + saved + '\n\n';
+    brief += 'Key risk: ' + auto.risk;
+
+  } else if (zone === 'hum') {
+    const unique = getTextArea('f_unique');
+    const mastery = getVal('f_mastery') || '6';
+    const vision = getTextArea('f_vision');
+    const weekhrs = getVal('f_weekhrs') || '5';
+    const skill = getTextArea('f_skill');
+    const rel = getTextArea('f_rel');
+    const autoNowTasks = TASKS.filter(t => t.x < 33.33);
+    const nextYear = new Date().getFullYear() + 1;
+
+    const hdr = 'DEEPENING PLAN';
+    const sep = '\u2550'.repeat(hdr.length);
+    const div = '\u2500'.repeat(40);
+
+    brief = colorize(hdr, 'green') + '\n' + colorize(sep, 'green') + '\n';
+    brief += 'TASK: ' + selectedTask.name + '\n';
+    brief += 'CATEGORY: ' + selectedTask.cat + '  |  ZONE: Human Moat\n';
+    brief += colorize(div, 'dim') + '\n';
+    brief += colorize('WHY I AM IRREPLACEABLE HERE', 'section-hum') + '\n';
+    brief += unique + '\n\n';
+    brief += colorize('MASTERY ASSESSMENT', 'section-hum') + '\n';
+    brief += 'Current level: ' + mastery + '/10\n';
+    brief += 'Vision for 10/10: ' + vision + '\n\n';
+    brief += colorize('INVESTMENT COMMITMENT', 'section-hum') + '\n';
+    brief += 'Weekly time block: ' + weekhrs + ' hrs/week\n';
+    brief += 'Skill to develop: ' + skill + '\n';
+    brief += 'Relationship to deepen: ' + rel + '\n\n';
+    brief += colorize('HOW AI CREATES TIME FOR THIS', 'section-hum') + '\n';
+    brief += 'Automating these tasks frees capacity:\n';
+    autoNowTasks.forEach(t => { brief += '\u2022 ' + t.name + '\n'; });
+    brief += '\n';
+    brief += colorize('RECOMMENDED APPROACH', 'section-hum') + '\n';
+    brief += auto.approach + '\n\n';
+    brief += colorize('12-MONTH MILESTONE', 'section-hum') + '\n';
+    brief += 'By ' + nextYear + ': Be the undisputed owner of ' + selectedTask.name + '\nat EquityBee, with ' + mastery + '/10 \u2192 10/10 mastery.';
+
+  } else {
+    // aug
+    const role = getTextArea('f_role');
+    const aiHandles = getChips('aihandle');
+    const curTime = getVal('f_cur_time');
+    const tgtTime = getVal('f_tgt_time');
+    const aiHandlesStr = aiHandles.length > 0 ? aiHandles.join(', ') : '\u2013';
+
+    const hdr = 'AUGMENTATION PLAN';
+    const sep = '\u2550'.repeat(hdr.length);
+    const div = '\u2500'.repeat(40);
+
+    brief = colorize(hdr, 'amber') + '\n' + colorize(sep, 'amber') + '\n';
+    brief += 'TASK: ' + selectedTask.name + '\n';
+    brief += 'CATEGORY: ' + selectedTask.cat + '  |  ZONE: AI-Augmented\n';
+    brief += colorize(div, 'dim') + '\n';
+    brief += colorize('TASK BREAKDOWN', 'section-aug') + '\n';
+    brief += 'Your role: ' + role + '\n';
+    brief += 'AI handles: ' + aiHandlesStr + '\n\n';
+    brief += colorize('AUGMENTATION APPROACH', 'section-aug') + '\n';
+    brief += auto.approach + '\n\n';
+    brief += colorize('RECOMMENDED STEPS', 'section-aug') + '\n';
+    auto.steps.forEach((s, i) => { brief += (i+1) + '. ' + s + '\n'; });
+    brief += '\n';
+    brief += colorize('TIME OPTIMIZATION', 'section-aug') + '\n';
+    brief += 'Current: ' + curTime + ' \u2192 Target: ' + tgtTime + '\n\n';
+    brief += 'Key risk: ' + auto.risk;
+  }
+
+  // Render with span-based coloring
+  briefEl.innerHTML = renderBriefHTML(brief, zone);
+}
+
+function colorize(str, type) {
+  return '\x00' + type + '\x01' + str + '\x02';
+}
+
+function renderBriefHTML(brief, zone) {
+  // Replace colorize markers with spans
+  brief = brief
+    .replace(/\x00blue\x01([\s\S]*?)\x02/g, '<span class="brief-hdr-blue">$1</span>')
+    .replace(/\x00green\x01([\s\S]*?)\x02/g, '<span class="brief-hdr-hum">$1</span>')
+    .replace(/\x00amber\x01([\s\S]*?)\x02/g, '<span class="brief-hdr-aug">$1</span>')
+    .replace(/\x00section-ai\x01([\s\S]*?)\x02/g, '<span style="color:rgba(255,130,96,.8);font-weight:700">$1</span>')
+    .replace(/\x00section-hum\x01([\s\S]*?)\x02/g, '<span style="color:rgba(68,238,160,.7);font-weight:700">$1</span>')
+    .replace(/\x00section-aug\x01([\s\S]*?)\x02/g, '<span style="color:rgba(255,204,68,.7);font-weight:700">$1</span>')
+    .replace(/\x00dim\x01([\s\S]*?)\x02/g, '<span style="color:rgba(255,255,255,.12)">$1</span>');
+
+  // Escape remaining HTML chars in plain-text sections
+  // We need to do this carefully - only escape the non-span parts
+  // Since we've already inserted spans, let's just return as-is
+  return brief;
+}
+
+// ── UPDATE PROMPT ─────────────────────────────────────────────────────────────
+function updatePrompt() {
+  if (!selectedTask) return;
+  const zone = getZone(selectedTask.x);
+  const auto = CAT_AUTO[selectedTask.cat] || CAT_AUTO['Finance Ops'];
+  let prompt = '';
+
+  if (zone === 'ai') {
+    const process = getTextArea('f_process');
+    const time = getVal('f_time');
+    const outcome = getVal('f_outcome');
+    prompt = '"Help me build an automation for ' + selectedTask.name + '. It\'s a ' + selectedTask.cat +
+      ' task. Current process: ' + (process === '\u2013' ? '[describe process]' : process) +
+      '. I spend ' + time + ' per week on it. I want to ' + outcome.toLowerCase() +
+      '. Recommended approach: ' + auto.tools + ' for ' + auto.type +
+      '. Please give me a concrete step-by-step implementation guide I can start this week."';
+  } else if (zone === 'hum') {
+    const unique = getTextArea('f_unique');
+    const mastery = getVal('f_mastery') || '6';
+    const vision = getTextArea('f_vision');
+    const weekhrs = getVal('f_weekhrs') || '5';
+    prompt = '"I want to build my edge in ' + selectedTask.name + ' as Head of Finance. This is irreplaceable because: ' +
+      (unique === '\u2013' ? '[describe what makes this uniquely yours]' : unique) +
+      '. I\'m at ' + mastery + '/10 mastery today. Target: ' +
+      (vision === '\u2013' ? '[describe 10/10 vision]' : vision) +
+      '. I\'m protecting ' + weekhrs + '/week for this. Design a 12-month development plan that turns this into my strongest professional asset."';
+  } else {
+    const role = getTextArea('f_role');
+    const aiHandles = getChips('aihandle');
+    const curTime = getVal('f_cur_time');
+    const tgtTime = getVal('f_tgt_time');
+    const aiHandlesStr = aiHandles.length > 0 ? aiHandles.join(', ') : '[select AI tasks]';
+    prompt = '"Help me augment my ' + selectedTask.name + ' workflow. My role: ' +
+      (role === '\u2013' ? '[describe your role]' : role) +
+      '. I want AI to handle: ' + aiHandlesStr +
+      '. Currently spending ' + curTime + ', targeting ' + tgtTime + ' with AI. Recommended method: ' +
+      auto.approach +
+      '. Design the exact human-AI workflow with clear handoff points."';
+  }
+
+  document.getElementById('promptTxt').textContent = prompt;
+}
+
+// ── COPY ──────────────────────────────────────────────────────────────────────
+function copyBrief() {
+  const el = document.getElementById('briefContent');
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('briefCopyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+
+function copyPrompt() {
+  const text = document.getElementById('promptTxt').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyPromptBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.zf-btn').forEach(btn => {
+    btn.className = 'zf-btn';
+    if (btn.dataset.filter === f) {
+      if (f === 'all') btn.classList.add('on-all');
+      else if (f === 'ai') btn.classList.add('on-ai');
+      else if (f === 'aug') btn.classList.add('on-aug');
+      else btn.classList.add('on-hum');
+    }
+  });
+  // If selected task not in filter, deselect
+  if (selectedTask && f !== 'all' && getZone(selectedTask.x) !== f) {
+    selectedTask = null;
+    document.getElementById('emptyState').style.display = 'flex';
+    document.getElementById('formContent').style.display = 'none';
+    document.getElementById('briefContent').innerHTML = '<div class="brief-empty">Select a task to generate brief</div>';
+    document.getElementById('promptTxt').textContent = 'Select a task to generate a prompt';
+  }
+  renderTaskList();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  document.querySelectorAll('.zf-btn').forEach(btn => {
+    btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+  });
+  renderTaskList();
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
