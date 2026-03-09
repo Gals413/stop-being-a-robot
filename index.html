@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STOP BEING A ROBOT – Annual Human Edge Audit</title>
+<title>STOP BEING A ROBOT – Annual Human Edge Mission</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -506,7 +506,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 <header id="header">
   <div id="header-left">
     <div id="header-title">STOP BEING A ROBOT</div>
-    <div id="header-sub">ANNUAL HUMAN EDGE AUDIT &middot; EQUITYBEE</div>
+    <div id="header-sub">ANNUAL HUMAN EDGE MISSION &middot; EQUITYBEE</div>
   </div>
   <div id="header-center">
     <div id="progress-bar"></div>
@@ -544,7 +544,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
           <div class="s1-card-text">Elevate what only you can do &mdash; make your human edge unbeatable</div>
         </div>
       </div>
-      <div class="s1-muted">This audit takes 4 steps. You cannot skip ahead. Each step must be earned.</div>
+      <div class="s1-muted">This mission takes 4 steps. You cannot skip ahead. Each step must be earned.</div>
       <button class="btn-primary" onclick="acceptMission()">ACCEPT MISSION &rarr;</button>
     </div>
   </div>
@@ -605,7 +605,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
     </div>
     <div class="s2-bottom">
       <div class="insight-text" id="insight-text">Place tasks on the matrix to see insights</div>
-      <button class="btn-lock" id="btn-lock-audit" onclick="lockAudit()">LOCK AUDIT &rarr;</button>
+      <button class="btn-lock" id="btn-lock-audit" onclick="lockAudit()">LOCK THE MAP &rarr;</button>
     </div>
   </div>
 
@@ -634,7 +634,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
         <div class="preview-empty">Select and fill a task brief to see the preview</div>
       </div>
       <div class="s3-bottom">
-        <button class="btn-lock" id="btn-lock-action" onclick="lockAction()" style="width:100%;text-align:center;">LOCK ACTION PLAN &rarr;</button>
+        <button class="btn-lock" id="btn-lock-action" onclick="lockAction()" style="width:100%;text-align:center;">LOCK YOUR MOVES &rarr;</button>
       </div>
     </div>
   </div>
@@ -717,9 +717,9 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
       </div>
       <div class="yoy-section">
         <div class="yoy-title">YEAR-OVER-YEAR</div>
-        <div id="yoy-content" class="yoy-empty">This is your first audit. Come back in 2027 to track progress.</div>
+        <div id="yoy-content" class="yoy-empty">This is your first mission. Come back in 2027 to track progress.</div>
       </div>
-      <button class="btn-export" id="btn-export" onclick="exportAudit()">EXPORT FULL AUDIT</button>
+      <button class="btn-export" id="btn-export" onclick="exportAudit()">EXPORT MISSION BRIEF</button>
     </div>
   </div>
 
@@ -877,7 +877,7 @@ function flashUnlock(cb,text='UNLOCKED'){
 
 // ═══════════════════ PROGRESS BAR ═══════════════════
 function updateProgressBar(){
-  const steps=[{n:1,label:'BRIEF'},{n:2,label:'AUDIT'},{n:3,label:'ACTION'},{n:4,label:'COMMIT'}];
+  const steps=[{n:1,label:'BRIEF'},{n:2,label:'RECON'},{n:3,label:'MOVES'},{n:4,label:'COMMIT'}];
   let html='';
   steps.forEach((s,i)=>{
     const complete=G.completedSteps.includes(s.n);
@@ -1192,7 +1192,7 @@ function lockAudit(){
   G.auditLocked=true;
   saveState();
   const overlay=document.getElementById('flash-overlay');
-  overlay.textContent='AUDIT LOCKED';
+  overlay.textContent='MAP LOCKED';
   overlay.style.background='#00c864';
   completeStep(2);
 }
@@ -1575,7 +1575,7 @@ function lockAction(){
   const btn=document.getElementById('btn-lock-action');
   if(!btn.classList.contains('enabled'))return;
   const overlay=document.getElementById('flash-overlay');
-  overlay.textContent='ACTION PLAN LOCKED';
+  overlay.textContent='MOVES LOCKED';
   overlay.style.background='#00c864';
   completeStep(3);
 }
@@ -1643,7 +1643,7 @@ function renderYOY(){
   if(!el)return;
   const entries=Object.entries(scores).filter(([y])=>parseInt(y)!==G.year).sort((a,b)=>a[0]-b[0]);
   if(entries.length===0){
-    el.innerHTML='This is your first audit. Come back in '+(G.year+1)+' to track progress.';
+    el.innerHTML='This is your first mission. Come back in '+(G.year+1)+' to track progress.';
     el.className='yoy-empty';
     return;
   }
@@ -1706,7 +1706,7 @@ function exportAudit(){
   const date=new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'});
   const zones={red:[],amber:[],green:[]};
   TASKS.forEach(t=>zones[getTaskZone(t)].push(t));
-  let txt=`STOP BEING A ROBOT – HUMAN EDGE AUDIT\n`;
+  let txt=`STOP BEING A ROBOT – HUMAN EDGE MISSION\n`;
   txt+=`Year: ${G.year}  |  Exported: ${date}\n`;
   txt+=`${'='.repeat(50)}\n\n`;
   txt+=`FINAL SCORE: ${s.total}/100\n`;
@@ -1715,7 +1715,7 @@ function exportAudit(){
   txt+=`  Action Clarity:        ${s.action}/25\n`;
   txt+=`  Commitment Depth:      ${s.commit}/25\n`;
   txt+=`\n${'='.repeat(50)}\n`;
-  txt+=`STEP 2 – AUDIT MATRIX\n${'='.repeat(50)}\n\n`;
+  txt+=`STEP 2 – ZONE MAP\n${'='.repeat(50)}\n\n`;
   txt+=`AUTOMATE NOW (${zones.red.length} tasks):\n`;
   zones.red.forEach(t=>txt+=`  - ${t.name} [${t.cat}]\n`);
   txt+=`\nAI-AUGMENTED (${zones.amber.length} tasks):\n`;
@@ -1754,7 +1754,7 @@ function exportAudit(){
   const blob=new Blob([txt],{type:'text/plain'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`human-edge-audit-${G.year}.txt`;
+  a.download=`human-edge-mission-${G.year}.txt`;
   a.click();
 }
 
