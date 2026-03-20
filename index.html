@@ -495,6 +495,94 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 /* score bounce */
 @keyframes score-bounce{0%{transform:scale(1);}30%{transform:scale(1.2);}60%{transform:scale(0.95);}100%{transform:scale(1);}}
 .score-bounce{animation:score-bounce 0.6s ease;}
+
+/* ═══════════════════ MOBILE RESPONSIVE ═══════════════════ */
+@media (max-width: 768px) {
+  /* Global */
+  html,body{overflow:auto;}
+  #header{position:relative;flex-wrap:wrap;height:auto;min-height:56px;padding:8px 12px;gap:8px;}
+  #header-left{min-width:unset;flex:1;}
+  #header-sub{display:none;}
+  #header-center{order:3;width:100%;flex:unset;justify-content:center;}
+  #header-right{min-width:unset;gap:8px;}
+  .step-connector{width:20px;}
+  .step-label{font-size:11px;}
+  #main{position:relative;top:auto;min-height:100vh;}
+  .step-panel{position:relative;inset:auto;min-height:calc(100vh - 100px);}
+
+  /* Step 1 */
+  .s1-inner{padding:24px 16px;}
+  .s1-title{font-size:28px;letter-spacing:2px;}
+  .s1-cards{grid-template-columns:1fr;}
+  .s1-card-label{font-size:12px;}
+  .s1-card-text{font-size:14px;}
+  .btn-primary{padding:16px 32px;font-size:16px;}
+
+  /* Step 2 */
+  .s2-body{flex-direction:column;height:auto;min-height:unset;}
+  .s2-matrix-wrap{width:100%;height:60vh;min-height:300px;flex:unset;}
+  .matrix-container{touch-action:none;}
+  .s2-sidebar{width:100%;border-left:none;border-top:1px solid var(--border);max-height:none;}
+  .task-card{padding:8px 10px;}
+  .task-name{font-size:11px;}
+  .task-cat-badge{font-size:10px;}
+  .zone-label{font-size:11px;}
+  .axis-x-labels{font-size:10px;}
+  .gate-title{font-size:11px;}
+  .gate-row{font-size:13px;}
+  .zone-section-header{padding:10px 12px;font-size:12px;}
+  .zone-item{padding:10px 12px;font-size:13px;}
+  .btn-edit-tasks{padding:10px 14px;font-size:13px;}
+  .edit-task-name{font-size:13px;padding:8px;}
+  .btn-del{font-size:18px;padding:8px 12px;}
+  .edit-add-input{font-size:13px;padding:8px;}
+  .edit-add-select{font-size:13px;padding:8px;min-height:44px;}
+  .s2-bottom{flex-direction:column;height:auto;padding:12px;gap:8px;}
+  .insight-text{text-align:center;}
+  .btn-lock{width:100%;text-align:center;padding:14px 20px;}
+
+  /* Step 3 */
+  #step3{flex-direction:column;height:auto;}
+  .s3-left{width:100%;border-right:none;border-bottom:1px solid var(--border);}
+  .s3-center{width:100%;border-right:none;border-bottom:1px solid var(--border);}
+  .s3-right{width:100%;}
+  .s3-task-list{max-height:40vh;overflow-y:auto;}
+  .filter-tab{padding:8px 12px;font-size:12px;}
+  .s3-task-row{padding:12px 12px;}
+  .s3-task-name{font-size:13px;}
+  .cat-badge-sm{font-size:10px;padding:2px 6px;}
+  .form-section-title{font-size:12px;}
+  .form-label{font-size:13px;}
+  .form-textarea{font-size:14px;padding:10px 12px;}
+  .form-select{font-size:14px;padding:10px;min-height:44px;}
+  .chip{padding:8px 14px;font-size:13px;}
+  .brief-preview{font-size:12px;}
+  .btn-complete-brief{padding:14px 20px;font-size:15px;}
+
+  /* Step 4 */
+  #step4{flex-direction:column;padding:16px;gap:16px;}
+  .s4-right{width:100%;position:relative;top:auto;}
+  .commit-row{flex-direction:column;align-items:flex-start;gap:6px;}
+  .commit-label{font-size:12px;}
+  .commit-textarea{font-size:14px;min-height:90px;}
+  .commit-date{min-width:unset;width:100%;min-height:44px;}
+  .score-number{font-size:40px;}
+  .score-bar-label,.score-bar-val{font-size:13px;}
+  .btn-complete-mission{padding:16px 32px;font-size:16px;}
+  .btn-export{padding:14px;font-size:14px;}
+
+  /* General touch */
+  ::-webkit-scrollbar{width:6px;}
+
+  /* Step 3 mobile nav */
+  .s3-mobile-nav{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);}
+  .s3-nav-btn{flex:1;padding:12px;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;}
+  .s3-nav-btn.active{background:var(--blue);color:#fff;}
+  .s3-nav-btn:not(.active){background:var(--bg3);color:var(--text2);}
+}
+@media (min-width: 769px) {
+  .s3-mobile-nav{display:none !important;}
+}
 </style>
 </head>
 <body>
@@ -987,12 +1075,14 @@ function renderMatrix(){
     card.id='card-'+t.id;
     card.dataset.id=t.id;
     // position: x is % across, y is % from top (we store y as % from bottom, flip for CSS)
-    const leftPx=(t.x/100)*(matrixEl.offsetWidth-90);
-    const topPx=((100-t.y)/100)*(matrixEl.offsetHeight-50);
-    card.style.left=Math.max(0,Math.min(matrixEl.offsetWidth-90,leftPx))+'px';
-    card.style.top=Math.max(0,Math.min(matrixEl.offsetHeight-50,topPx))+'px';
+    const cw=isMobile()?80:90, ch=50;
+    const leftPx=(t.x/100)*(matrixEl.offsetWidth-cw);
+    const topPx=((100-t.y)/100)*(matrixEl.offsetHeight-ch);
+    card.style.left=Math.max(0,Math.min(matrixEl.offsetWidth-cw,leftPx))+'px';
+    card.style.top=Math.max(0,Math.min(matrixEl.offsetHeight-ch,topPx))+'px';
     card.innerHTML=`<div class="task-name">${t.name}</div><div class="task-cat-badge">${t.cat}</div>`;
     card.addEventListener('mousedown',startDrag);
+    card.addEventListener('touchstart',startDragTouch,{passive:false});
     card.addEventListener('mouseover',()=>highlightTask(t.id));
     card.addEventListener('mouseleave',()=>unhighlightTask(t.id));
     matrixEl.appendChild(card);
@@ -1041,10 +1131,11 @@ function startDrag(e){
 function onDrag(e){
   if(!dragging)return;
   matrixRect=matrixEl.getBoundingClientRect();
+  const cw=dragging.card.offsetWidth,ch=dragging.card.offsetHeight;
   let left=e.clientX-matrixRect.left-dragOffX;
   let top=e.clientY-matrixRect.top-dragOffY;
-  left=Math.max(0,Math.min(matrixRect.width-90,left));
-  top=Math.max(0,Math.min(matrixRect.height-50,top));
+  left=Math.max(0,Math.min(matrixRect.width-cw,left));
+  top=Math.max(0,Math.min(matrixRect.height-ch,top));
   dragging.card.style.left=left+'px';
   dragging.card.style.top=top+'px';
 }
@@ -1053,10 +1144,62 @@ function endDrag(e){
   document.removeEventListener('mousemove',onDrag);
   document.removeEventListener('mouseup',endDrag);
   matrixRect=matrixEl.getBoundingClientRect();
+  const cw=dragging.card.offsetWidth,ch=dragging.card.offsetHeight;
   const left=parseFloat(dragging.card.style.left);
   const top=parseFloat(dragging.card.style.top);
-  const xPct=(left/(matrixRect.width-90))*100;
-  const yPct=100-((top/(matrixRect.height-50))*100);
+  const xPct=(left/(matrixRect.width-cw))*100;
+  const yPct=100-((top/(matrixRect.height-ch))*100);
+  const task=TASKS.find(t=>t.id===dragging.id);
+  if(task){task.x=Math.max(0,Math.min(100,xPct));task.y=Math.max(0,Math.min(100,yPct));}
+  dragging.card.classList.remove('dragging');
+  dragging=null;
+  updateAtRisk();
+  renderSidebar();
+  checkAuditGate();
+  updateInsight();
+  saveState();
+}
+
+// Touch drag support
+function startDragTouch(e){
+  e.preventDefault();
+  const touch=e.touches[0];
+  const card=e.currentTarget;
+  const id=parseInt(card.dataset.id);
+  matrixRect=matrixEl.getBoundingClientRect();
+  const cardRect=card.getBoundingClientRect();
+  dragOffX=touch.clientX-cardRect.left;
+  dragOffY=touch.clientY-cardRect.top;
+  dragging={card,id};
+  card.classList.add('dragging');
+  document.addEventListener('touchmove',onDragTouch,{passive:false});
+  document.addEventListener('touchend',endDragTouch);
+}
+function onDragTouch(e){
+  if(!dragging)return;
+  e.preventDefault();
+  const touch=e.touches[0];
+  matrixRect=matrixEl.getBoundingClientRect();
+  const cw=dragging.card.offsetWidth;
+  const ch=dragging.card.offsetHeight;
+  let left=touch.clientX-matrixRect.left-dragOffX;
+  let top=touch.clientY-matrixRect.top-dragOffY;
+  left=Math.max(0,Math.min(matrixRect.width-cw,left));
+  top=Math.max(0,Math.min(matrixRect.height-ch,top));
+  dragging.card.style.left=left+'px';
+  dragging.card.style.top=top+'px';
+}
+function endDragTouch(){
+  if(!dragging)return;
+  document.removeEventListener('touchmove',onDragTouch);
+  document.removeEventListener('touchend',endDragTouch);
+  matrixRect=matrixEl.getBoundingClientRect();
+  const cw=dragging.card.offsetWidth;
+  const ch=dragging.card.offsetHeight;
+  const left=parseFloat(dragging.card.style.left);
+  const top=parseFloat(dragging.card.style.top);
+  const xPct=(left/(matrixRect.width-cw))*100;
+  const yPct=100-((top/(matrixRect.height-ch))*100);
   const task=TASKS.find(t=>t.id===dragging.id);
   if(task){task.x=Math.max(0,Math.min(100,xPct));task.y=Math.max(0,Math.min(100,yPct));}
   dragging.card.classList.remove('dragging');
@@ -1082,6 +1225,59 @@ function unhighlightTask(id){
     if(parseInt(el.dataset.id)===id)el.classList.remove('highlighted');
   });
 }
+function toggleHighlightTask(id){
+  const card=document.getElementById('card-'+id);
+  if(!card)return;
+  if(card.classList.contains('highlight')){
+    unhighlightTask(id);
+  } else {
+    TASKS.forEach(t=>unhighlightTask(t.id));
+    highlightTask(id);
+  }
+}
+
+// Mobile helpers
+function isMobile(){return window.innerWidth<=768;}
+
+function initS3MobileNav(){
+  const step3=document.getElementById('step3');
+  if(!step3)return;
+  if(!isMobile()){
+    const nav=document.getElementById('s3-mobile-nav');
+    if(nav)nav.style.display='none';
+    const left=step3.querySelector('.s3-left');
+    const center=step3.querySelector('.s3-center');
+    const right=step3.querySelector('.s3-right');
+    if(left)left.style.display='';
+    if(center)center.style.display='';
+    if(right)right.style.display='';
+    return;
+  }
+  let nav=document.getElementById('s3-mobile-nav');
+  if(!nav){
+    nav=document.createElement('div');
+    nav.id='s3-mobile-nav';
+    nav.className='s3-mobile-nav';
+    nav.innerHTML=
+      '<button class="s3-nav-btn active" onclick="showS3Panel(0)">TASKS</button>'+
+      '<button class="s3-nav-btn" onclick="showS3Panel(1)">FORM</button>'+
+      '<button class="s3-nav-btn" onclick="showS3Panel(2)">PREVIEW</button>';
+    step3.insertBefore(nav,step3.querySelector('.s3-left'));
+  }
+  nav.style.display='flex';
+  showS3Panel(0);
+}
+
+function showS3Panel(idx){
+  const step3=document.getElementById('step3');
+  if(!step3)return;
+  const panels=[step3.querySelector('.s3-left'),step3.querySelector('.s3-center'),step3.querySelector('.s3-right')];
+  panels.forEach((p,i)=>{if(p)p.style.display=(i===idx)?'flex':'none';});
+  const btns=document.querySelectorAll('.s3-nav-btn');
+  btns.forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+  });
+}
 
 function renderSidebar(){
   const zones={red:[],amber:[],green:[]};
@@ -1101,7 +1297,8 @@ function renderSidebar(){
     zones[s.key].forEach(t=>{
       html+=`<div class="zone-item" data-id="${t.id}"
         onmouseover="highlightTask(${t.id})"
-        onmouseleave="unhighlightTask(${t.id})">${t.name}</div>`;
+        onmouseleave="unhighlightTask(${t.id})"
+        onclick="toggleHighlightTask(${t.id})">${t.name}</div>`;
     });
     html+='</div>';
   });
@@ -1202,6 +1399,7 @@ function initStep3(){
   renderS3TaskList();
   renderS3Preview();
   checkActionGate();
+  initS3MobileNav();
 }
 function getZoneClass(t){return getTaskZone(t);}
 function setZoneFilter(f){
@@ -1248,6 +1446,7 @@ function selectS3Task(id){
   renderS3TaskList();
   renderS3Form();
   renderS3Preview();
+  if(isMobile())showS3Panel(1);
 }
 function renderS3Form(){
   const area=document.getElementById('s3-form-area');
@@ -1777,6 +1976,7 @@ window.addEventListener('DOMContentLoaded',init);
 // handle window resize for matrix
 window.addEventListener('resize',()=>{
   if(G.currentStep===2)renderMatrix();
+  if(G.currentStep===3)initS3MobileNav();
 });
 </script>
 </body>
